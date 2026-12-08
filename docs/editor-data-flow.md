@@ -12,7 +12,7 @@ The modal is [`BlockEditorModal.tsx`](../src/components/EditorModal/BlockEditorM
 | Block type | Editor payload |
 | --- | --- |
 | `block`, `heading` | `content: JSONContent` (Tiptap document) |
-| `table` | `content: TableState` (columns, rows, headers, cell data) |
+| `table` | `content: TableState` (a Tiptap document containing one table) |
 | `canvas` | `content: CanvasEditorContentType` (Quickdraw snapshot and config) |
 | `code` | `content: string` and `language: MonacoLanguage` |
 | `formula` | `content: string` containing the formula source |
@@ -97,7 +97,7 @@ before passing it to structured editors. Each editor reports changes via
 | `heading` | Tiptap emits a `JSONContent` object; no title input. | `INITIAL_JSON_HEADING`; must pass the Tiptap JSON schema. |
 | `code` | Monaco source string; language is kept separately in reducer state. | `"// Do Something"`; content must be a non-empty string. |
 | `image` | A `PreviewFile` lives in `state.file`; the typed save payload carries its uploaded URL in `url`. | Requires a selected or loaded file; optional title is a caption. See [`ImageUploader.tsx`](../src/components/ImageUploader.tsx). |
-| `table` | `EditableTable` emits a `TableState` object, not JSON text. | A three-by-three empty table; validated with `TableStateSchema`. See [`TableSection.tsx`](../src/components/EditorModal/TableSection.tsx). |
+| `table` | Tiptap TableKit emits a single-table `JSONContent` document, including rich-text cells and column widths. | Three rows (including a header) and three columns; `TableStateSchema` also migrates legacy `{ cols, rows, headers, data }` values. See [`table-content.ts`](../src/lib/table-content.ts) and [`TableSection.tsx`](../src/components/EditorModal/TableSection.tsx). |
 | `divider` | A divider name string from `ALL_DIVIDERS`. | Defaults to the first divider; the value must match an allowed name. |
 | `formula` | Formula/LaTeX source string. | `"E=mc^2"`; must be a non-empty string. |
 | `canvas` | Quickdraw snapshot plus theme/grid config as a `CanvasEditorContentType` object. | `INITIAL_JSON_CANVAS`; validated with `CanvasEditorContentSchema`. See [`DrawCanvasSection.tsx`](../src/components/EditorModal/DrawCanvasSection.tsx). |
@@ -114,12 +114,14 @@ result. It then constructs the correct discriminated union member:
 
 1. **Image:** uploads `state.file` to `/api/upload-image`; the resulting URL is
    emitted as `url`.
-2. **Block and heading:** validates the Tiptap JSON, uploads any registered
-   blob-backed image nodes, and emits the updated `JSONContent` object.
-3. **Table and canvas:** validates their respective schemas and emits the
-   structured object unchanged.
+2. **Block and heading:** validates and normalizes dollar-delimited mathematics
+   in the Tiptap JSON, uploads any registered blob-backed image nodes, and emits
+   the updated `JSONContent` object.
+3. **Table and canvas:** validates their respective schemas. Legacy tables become
+   Tiptap documents; new table documents retain formatting, spans, and widths.
 4. **Code, divider, and formula:** checks their string/literal content and
-   emits that type-specific value. Code also emits `state.language`.
+   emits that type-specific value. Formula source loses enclosing `$` or `$$`
+   delimiters; code also emits `state.language`.
 
 The common payload contains the original `id`, `order`, and `action`, plus the
 current title, design id, and color option. Turning design off saves
@@ -148,6 +150,38 @@ the corresponding component. The PDF renderer follows the same parse/validate
 pattern in [`MainContent.tsx`](<../src/app/internal/pdf/note/[id]/MainContent.tsx>).
 Malformed structured content is not passed to a component as if it were valid
 Tiptap/table/canvas data.
+
+## Shared rich-text behavior
+
+[`editor-extensions.ts`](../src/lib/editor-extensions.ts) supplies the same table,
+Mathematics, TextStyle/Color, and rich-text schema to editing, read-only rendering,
+and Markdown compilation. [`math-content.ts`](../src/lib/math-content.ts) converts
+paired `$…$` and `$$…$$` into math nodes without including their delimiters. It
+preserves surrounding marks and excludes code and escaped dollars. Markdown math
+is tokenized before Markdown processing so LaTeX backslashes and underscores survive.
+
+Rendered mathematics opens a source-editing dialog only in editable editors.
+Color and table menus retain the original selection, including multi-cell selections.
+Neither menu nor the formula dialog commits or dismisses the parent inline editor.
+Existing note data is not bulk-rewritten: legacy tables are read compatibly and new
+or edited/copied blocks are normalized at the persistence boundary.
+
+- **Tables:** use solid palette-colored headers, contrast-calculated black or
+  white header text, a neutral grid, and four-pixel corners. The table menu offers
+  row/column actions, header toggles, and merge/split. Column dragging persists
+  widths; Tab moves between cells and adds a row at the end. Dedicated table
+  editors cannot delete their final row/column or remove the entire table.
+- **Formula editing:** click rendered math, or select a math node and press
+  Enter, to open [`MathEditorDialog.tsx`](../src/components/tiptap/MathEditorDialog.tsx).
+  It previews LaTeX, prevents saving invalid or empty source, and saves with
+  Ctrl/Command+Enter. Cancel and Escape restore focus without changing the source.
+- **Text colors:** [`TextColorPopover`](../src/components/tiptap/tiptap-ui/text-color-popover.tsx)
+  supports presets, six-digit custom hex values, and Automatic (inherited color).
+  Code selections disable this control; arrow keys navigate the preset swatches.
+- **Clipboard:** [`blockClipboard.ts`](../src/utils/blockClipboard.ts) copies
+  rich HTML and reversible LaTeX plaintext rather than duplicate KaTeX output.
+  Tables also provide TSV, quoting cells containing tabs, line breaks, or quotes.
+  In-app block pasting retains editable rich content and converts only the copy.
 
 ## File reference index
 

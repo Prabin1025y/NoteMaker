@@ -17,6 +17,9 @@ import {
 } from "@/utils/UtilFunctions";
 import { queryClient } from "@/lib/query-client";
 import { notesKeys } from "@/hooks/custom/useNotes";
+import { normalizeMathContent, stripMathDelimiters } from "@/lib/math-content";
+import { toTableDocument } from "@/lib/table-content";
+import { JSONContentSchema, TableStateSchema } from "@/validation/editorData";
 
 const BLOCK_SYNC_COMPARE_KEYS = [
     "order",
@@ -71,13 +74,33 @@ const getStoredContent = (editorData: EditorDataType): string => {
             return editorData.url;
         case "block":
         case "heading":
-        case "canvas":
+            return JSON.stringify(normalizeMathContent(editorData.content));
         case "table":
+            return JSON.stringify(toTableDocument(editorData.content));
+        case "canvas":
             return JSON.stringify(editorData.content);
+        case "formula":
+            return stripMathDelimiters(editorData.content);
         case "code":
         case "divider":
-        case "formula":
             return editorData.content;
+    }
+};
+
+const normalizeCopiedContent = (block: CopiedBlockType): string => {
+    if (block.type === "formula") return stripMathDelimiters(block.content);
+    if (block.type !== "block" && block.type !== "heading" && block.type !== "table") return block.content;
+    try {
+        const value: unknown = JSON.parse(block.content);
+        if (block.type === "table") {
+            const result = TableStateSchema.safeParse(value);
+            return result.success ? JSON.stringify(result.data) : block.content;
+        }
+        const result = JSONContentSchema.safeParse(value);
+        return result.success ? JSON.stringify(normalizeMathContent(result.data)) : block.content;
+    } catch {
+        // Keep unfamiliar clipboard data intact rather than discarding it.
+        return block.content;
     }
 };
 
@@ -473,6 +496,7 @@ export const useNoteStore = create<Store>()(
                     : requestedOrder;
             const copiedBlock: BlockType = {
                 ...content,
+                content: normalizeCopiedContent(content),
                 id: publicId,
                 publicId,
                 order,

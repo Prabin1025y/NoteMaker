@@ -15,6 +15,7 @@ import type { EditorDataType } from "@/types/Editor";
 import { MONACO_LANGUAGES } from "@/utils/UtilFunctions";
 >>>>>>> Stashed changes
 import { markdownToTiptap } from "./utils";
+import { stripMathDelimiters } from "./math-content";
 
 export const NOTE_AI_COMMAND_LIMIT = 500;
 export const NOTE_AI_INSTRUCTION_LIMIT = 1_000;
@@ -136,7 +137,7 @@ const toEditorData = async (
             return {
                 ...base,
                 type: "formula",
-                content: generatedBlock.content,
+                content: stripMathDelimiters(generatedBlock.content),
             };
         case "table": {
             let parsedContent: unknown;

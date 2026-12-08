@@ -23,7 +23,7 @@ import { toast } from "sonner";
 import AiBlockGenerator from "@/components/note/AiBlockGenerator";
 import { useQueryClient } from "@tanstack/react-query";
 import { ALL_DIVIDERS } from "@/utils/Dividers";
-import { makeInitialState } from "@/components/EditorModal/TableSection";
+import { makeInitialState } from "@/lib/table-content";
 import { useGetBlocksByNoteId } from "@/hooks/custom/useBlocks";
 import { useGetAllNotes, useGetNoteById } from "@/hooks/custom/useNotes";
 import { useIsBreakpoint } from "@/hooks/use-is-breakpoint";

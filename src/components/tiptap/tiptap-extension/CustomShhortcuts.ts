@@ -6,6 +6,8 @@ export const EditorShortcuts = Extension.create({
     addKeyboardShortcuts() {
         return {
             Tab: () => {
+                // TableKit owns Tab/Shift+Tab inside cells, including adding the final row.
+                if (this.editor.isActive("table")) return false;
                 this.editor.commands.insertContent("\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0");
                 return true;
             },

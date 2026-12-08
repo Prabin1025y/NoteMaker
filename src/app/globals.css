@@ -283,36 +283,11 @@
     );
 }
 
-/* Table block: the header/border carry the color and the header text is a
-   hardcoded black that is unreadable on a dark header. Working vars are
-   defined here in the stylesheet (never inline) so the dark override wins
-   the cascade for the inline-styled cells that read them; inline style only
-   supplies the *-src source values + the accent used for dark mixing. */
-.ds-table-surface {
-    --tbl-border: var(--tbl-border-src);
-    --tbl-header-bg: var(--tbl-header-bg-src);
-    --tbl-header-text: var(--tbl-header-text-src);
-}
-.dark .ds-table-surface {
-    --tbl-border: color-mix(in srgb, var(--tbl-accent) 45%, var(--background));
-    --tbl-header-bg: color-mix(
-        in srgb,
-        var(--tbl-accent) 22%,
-        var(--background)
-    );
-    --tbl-header-text: var(--ds-ink);
-}
-
 /* The PDF export is always a light page, even when the viewer's browser
    resolves to dark. Higher-specificity reverts keep it identical to light. */
 .dark .pdf-export .ds-block-surface {
     background-color: var(--block-bg);
     border-color: var(--block-border);
-}
-.dark .pdf-export .ds-table-surface {
-    --tbl-border: var(--tbl-border-src);
-    --tbl-header-bg: var(--tbl-header-bg-src);
-    --tbl-header-text: var(--tbl-header-text-src);
 }
 
 /* =========================================================================

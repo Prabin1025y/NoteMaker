@@ -1,0 +1,38 @@
+.tiptap.ProseMirror {
+  .tiptap-mathematics-render {
+    border-radius: 3px;
+    color: inherit;
+  }
+
+  [data-type="inline-math"] {
+    display: inline-block;
+    max-width: 100%;
+    vertical-align: baseline;
+  }
+
+  [data-type="block-math"] {
+    margin: 0.75rem 0;
+    overflow-x: auto;
+    padding: 0.375rem 0.25rem;
+    text-align: center;
+  }
+
+  .tiptap-mathematics-render--editable {
+    cursor: pointer;
+    transition: background-color 150ms ease-out;
+
+    &:hover, &.ProseMirror-selectednode {
+      background: color-mix(in srgb, var(--primary) 15%, transparent);
+      outline: 1px solid var(--ring);
+      outline-offset: 2px;
+    }
+  }
+
+  .katex-display {
+    margin: 0;
+  }
+}
+
+.math-dialog-preview .katex-display {
+  margin: 0;
+}

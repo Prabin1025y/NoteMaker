@@ -13,7 +13,7 @@ import {
     TableStateSchema,
 } from "@/validation/editorData";
 import { ALL_DIVIDERS } from "@/utils/Dividers";
-import { makeInitialState } from "./TableSection";
+import { makeInitialState } from "@/lib/table-content";
 
 export interface BlockEditorValidationContext {
     currentType: blockTypeOptions;
@@ -98,6 +98,9 @@ export const blockTypeConfigs: Record<blockTypeOptions, BlockTypeConfig> = {
             const document = result.data;
 
             function hasText(node: JSONContent): boolean {
+                if (node.type === "inlineMath" || node.type === "blockMath") {
+                    return typeof node.attrs?.latex === "string" && node.attrs.latex.trim().length > 0;
+                }
                 if (node.type === "text") {
                     return (
                         typeof node.text === "string" &&

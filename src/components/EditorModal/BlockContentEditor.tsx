@@ -14,7 +14,7 @@ import DividerSelection from "./DividerSelection";
 import { ImageDropZone, PreviewFile } from "../ImageUploader";
 import BlockEditorFields from "./BlockEditorFields";
 import DrawCanvasSection from "./DrawCanvasSection";
-import { TableState } from "./TableSection";
+import type { TableState } from "@/lib/table-content";
 import {
     CanvasEditorContentSchema,
     JSONContentSchema,
@@ -35,7 +35,6 @@ interface BlockContentEditorProps {
 const BlockContentEditor = ({
     state,
     dispatch,
-    editorData,
     inline = false,
     toolbarTarget,
     drawingToolbarRef,
@@ -120,22 +119,22 @@ const BlockContentEditor = ({
                         }
                     />
                 );
-            case "table":
-                if (!TableStateSchema.safeParse(state.content).success) {
-                    return null;
-                }
+            case "table": {
+                const result = TableStateSchema.safeParse(state.content);
+                if (!result.success) return null;
                 return (
                     <div className={inline && !state.designEnabled ? "pt-2" : undefined}>
                         <EditableTable
                             key={state.currentType}
                             onChangeHandler={handleTableChange}
-                            editorData={editorData}
-                            initialContent={inline ? TableStateSchema.parse(state.content) : undefined}
+                            initialContent={result.data}
+                            inline={inline}
                             toolbarTarget={toolbarTarget}
                             colorOptionId={state.colorOptionId}
                         />
                     </div>
                 );
+            }
             case "divider":
                 if (typeof state.content !== "string") return null;
                 if (inline) {

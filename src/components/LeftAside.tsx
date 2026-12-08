@@ -13,7 +13,7 @@ import {
     TableStateSchema,
 } from "@/validation/editorData";
 import { ALL_DIVIDERS } from "@/utils/Dividers";
-import { makeInitialState } from "@/components/EditorModal/TableSection";
+import { makeInitialState } from "@/lib/table-content";
 import {
     PanelLeftCloseIcon,
     PanelRightCloseIcon,

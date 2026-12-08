@@ -1,0 +1,84 @@
+.ds-table-surface {
+  --tbl-border: var(--tbl-border-src, color-mix(in srgb, var(--foreground) 22%, var(--background)));
+  --tbl-header-bg: var(--tbl-header-bg-src, #004080);
+  --tbl-header-text: var(--tbl-header-text-src, #ffffff);
+}
+
+.tiptap.ProseMirror {
+  .tableWrapper {
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    border: 1px solid var(--tbl-border, var(--border));
+    border-radius: 4px;
+    scrollbar-color: var(--tbl-border, var(--border)) transparent;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    border-style: hidden;
+    table-layout: fixed;
+    margin: 0;
+    background: transparent;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+  }
+
+  td, th {
+    position: relative;
+    min-width: 100px;
+    border: 1px solid var(--tbl-border, var(--border));
+    padding: 10px 12px;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+    text-align: left;
+  }
+
+  td {
+    background: transparent;
+    color: inherit;
+  }
+
+  th {
+    background: var(--tbl-header-bg, #004080);
+    color: var(--tbl-header-text, #ffffff);
+    font-weight: 600;
+  }
+
+  :is(td, th) > p {
+    margin: 0;
+    font-size: inherit;
+    line-height: inherit;
+    font-weight: inherit;
+  }
+
+  :is(td, th) > * + * {
+    margin-top: 0.5rem;
+  }
+
+  .selectedCell::after {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    content: "";
+    background: color-mix(in srgb, var(--primary) 18%, transparent);
+  }
+
+  th.selectedCell::after {
+    background: rgb(255 255 255 / 20%);
+  }
+
+  .column-resize-handle {
+    position: absolute;
+    top: 0;
+    right: -3px;
+    bottom: 0;
+    z-index: 3;
+    width: 4px;
+    background: var(--ring);
+    pointer-events: none;
+  }
+}

@@ -1,4 +1,4 @@
-import { TableState } from "@/components/EditorModal/TableSection";
+import { toTableDocument, type TableState } from "@/lib/table-content";
 import type { CanvasEditorContentType } from "@/types/CanvasEditor";
 import type { BoardRecord, GridId, Snapshot, ThemeId } from "@quickdrawjs/core";
 import { JSONContent } from "@tiptap/core";
@@ -21,12 +21,26 @@ const JSONContentSchema: z.ZodType<JSONContent> = z.lazy(() =>
     }),
 );
 
-const TableStateSchema: z.ZodType<TableState> = z.object({
-    cols: z.array(z.string()),
+const LegacyTableStateSchema = z.object({
+    cols: z.array(z.string()).min(1),
     rows: z.array(z.string()),
     headers: z.record(z.string(), z.string()),
     data: z.record(z.string(), z.string()),
 });
+
+const TableDocumentSchema = JSONContentSchema.refine((document) =>
+    document.type === "doc" && document.content?.length === 1 &&
+    document.content[0].type === "table" && !!document.content[0].content?.length &&
+    document.content[0].content.every((row) => row.type === "tableRow" &&
+        !!row.content?.length && row.content.every((cell) =>
+            (cell.type === "tableHeader" || cell.type === "tableCell") && !!cell.content?.length)),
+    "Expected a Tiptap table document",
+);
+
+const TableStateSchema: z.ZodType<TableState> = z.union([
+    LegacyTableStateSchema,
+    TableDocumentSchema,
+]).transform(toTableDocument);
 const isRecord = (value: unknown): value is Record<string, unknown> =>
     typeof value === "object" && value !== null && !Array.isArray(value);
 

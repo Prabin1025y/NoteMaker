@@ -5,9 +5,11 @@ import {
     EditorDataType,
 } from "@/types/Editor";
 import { getBlockTypeConfig } from "./block-editor-config";
+import { stripMathDelimiters } from "@/lib/math-content";
 
 const getInitialState = (editorData: EditorDataType): BlockEditorState => {
-    const content = "content" in editorData ? editorData.content : "";
+    const content = editorData.type === "formula" ? stripMathDelimiters(editorData.content)
+        : "content" in editorData ? editorData.content : "";
     const language =
         editorData.type === "code" ? editorData.language : "javascript";
     const url = editorData.type === "image" ? editorData.url : "";
