@@ -302,9 +302,9 @@ const MainPage = ({ openBlockEditor, noteRef, editingBlock, editorContentRef }: 
                             blocks.map((block, i) => {
                                 const editorData = getEditorDataForBlock(block);
                                 if (!editorData) return null;
-<<<<<<< Updated upstream
-                                const isEditing = editingBlock?.action === "save" && editingBlock.id === block.id;
-=======
+                                const isEditing =
+                                    editingBlock?.action === "save" &&
+                                    editingBlock.id === block.id;
                                 const rewriteAction =
                                     !isReadOnly &&
                                     !isGenerating &&
@@ -321,7 +321,6 @@ const MainPage = ({ openBlockEditor, noteRef, editingBlock, editorContentRef }: 
                                             Rewrite with AI
                                         </BlockActionButton>
                                     ) : undefined;
->>>>>>> Stashed changes
                                 const commonProps = {
                                     title: editorData.title,
                                     designId: editorData.designId,
@@ -471,18 +470,7 @@ const MainPage = ({ openBlockEditor, noteRef, editingBlock, editorContentRef }: 
                                     </Fragment>
                                 );
                             })}
-<<<<<<< Updated upstream
                         {draftIndex === blocks.length && draftEditor}
-                        {isGenerating && (
-                            <div className="my-5 flex h-40 w-full animate-pulse items-center justify-center gap-3 rounded-xl border border-muted bg-card text-muted-foreground">
-                                <Loader className="animate-spin" />
-                                <p className="text-[13px] font-medium">
-                                    Generating…
-                                </p>
-                            </div>
-                        )}
-=======
->>>>>>> Stashed changes
                     </div>
 
                     <div className="mb-8 mt-3 flex flex-col gap-3 md:flex-row">

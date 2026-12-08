@@ -456,7 +456,7 @@ export const useNoteStore = create<Store>()(
         },
 
         replaceBlockContent: (source, content) => {
-            const { blocks, currentNote, isReadOnly } = get();
+            const { blocks, currentNote, isReadOnly, isEditorOpen, editorDataState } = get();
             if (isReadOnly || currentNote?.id !== source.noteId) return false;
 
             // The public ID stays the same when saving assigns a database ID.
@@ -464,6 +464,14 @@ export const useNoteStore = create<Store>()(
                 (block) => block.publicId === source.publicId,
             );
             if (!current) return false;
+
+            if (
+                isEditorOpen &&
+                editorDataState.action === "save" &&
+                (editorDataState.id === current.id || editorDataState.id === source.id)
+            ) {
+                return false;
+            }
 
             const changes = getBlockSyncDiffData(source, current);
             if (Object.keys(changes).some((key) => key !== "order")) return false;

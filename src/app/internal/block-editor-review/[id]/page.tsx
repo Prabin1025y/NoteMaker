@@ -78,7 +78,7 @@ export default function ReviewPage() {
         useNoteStore.setState({
             currentNote: note, title: note.title, blocks, syncedBlocks: blocks,
             historyPast: [], historyFuture: [], blocksToBeSynced: [], copiedContent: null,
-            isReadOnly: false, isEditorOpen: false, isPreviewMode: false, isAiOpen: false,
+            isReadOnly: false, isEditorOpen: false, isPreviewMode: false, aiDialog: null,
             isGenerating: false, isSyncing: false, doSaveImmediately: false, searchQuery: "",
             syncToDB: async () => {
                 const state = useNoteStore.getState();

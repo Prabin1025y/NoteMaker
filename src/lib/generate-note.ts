@@ -1,21 +1,12 @@
-<<<<<<< Updated upstream
-import type { EditorDataType, blockTypeOptions } from "@/types/Editor";
-import { ALL_DIVIDERS } from "@/utils/Dividers";
-import {
-    CanvasEditorContentSchema,
-    TableStateSchema,
-} from "@/validation/editorData";
-=======
 import { generateHTML } from "@tiptap/core";
-import Image from "@tiptap/extension-image";
 import { z } from "zod";
-import { tiptap_extensions_list } from "@/components/tiptap/tiptap-templates/simple/simple-editor";
 import type { BlockType } from "@/types/dataSotoreTypes";
 import type { EditorDataType } from "@/types/Editor";
 import { MONACO_LANGUAGES } from "@/utils/UtilFunctions";
->>>>>>> Stashed changes
-import { markdownToTiptap } from "./utils";
+import { TableStateSchema } from "@/validation/editorData";
+import { createEditorExtensions } from "./editor-extensions";
 import { stripMathDelimiters } from "./math-content";
+import { markdownToTiptap } from "./utils";
 
 export const NOTE_AI_COMMAND_LIMIT = 500;
 export const NOTE_AI_INSTRUCTION_LIMIT = 1_000;
@@ -25,6 +16,7 @@ const MAX_CONTEXT_BLOCKS = 50;
 const MAX_CONTEXT_CONTENT = 10_000;
 const MAX_CONTEXT_TITLE = 300;
 const MAX_REQUEST_BYTES = 256 * 1024;
+const contextExtensions = createEditorExtensions();
 
 const GeneratedBlockTypeSchema = z.enum(["block", "code", "formula"]);
 const GeneratedBlockSchema = z.object({
@@ -62,12 +54,13 @@ export function canRegenerateBlock(
 }
 
 function getContextContent(block: BlockType) {
-    if (block.type !== "block") return block.content;
+    if (block.type === "formula") return stripMathDelimiters(block.content);
+    if (block.type !== "block" && block.type !== "table") return block.content;
+
     try {
-        return generateHTML(JSON.parse(block.content), [
-            ...tiptap_extensions_list,
-            Image,
-        ]);
+        const content = JSON.parse(block.content);
+        const document = block.type === "table" ? TableStateSchema.parse(content) : content;
+        return generateHTML(document, contextExtensions);
     } catch {
         return block.content;
     }
@@ -81,103 +74,10 @@ function parseEvent(line: string) {
     }
 }
 
-<<<<<<< Updated upstream
-    return {
-        type,
-        content: block.content,
-        title: typeof block.title === "string" ? block.title : "",
-        designId:
-            typeof block.designId === "number" ? block.designId : undefined,
-        colorOptionId:
-            typeof block.colorOptionId === "number"
-                ? block.colorOptionId
-                : undefined,
-    };
-};
-
-const toEditorData = async (
-    generatedBlock: AiGeneratedBlock,
-): Promise<EditorDataType> => {
-    const base = {
-        id: "",
-        title: generatedBlock.title ?? "",
-        order: "auto" as const,
-        designId: generatedBlock.designId ?? 0,
-        colorOptionId: generatedBlock.colorOptionId ?? 1,
-        action: "add" as const,
-    };
-
-    switch (generatedBlock.type) {
-        case "block":
-        case "heading":
-            return {
-                ...base,
-                type: generatedBlock.type,
-                content: await markdownToTiptap(generatedBlock.content),
-            };
-        case "code":
-            return {
-                ...base,
-                type: "code",
-                content: generatedBlock.content,
-                language: "javascript",
-            };
-        case "image":
-            return { ...base, type: "image", url: generatedBlock.content };
-        case "divider": {
-            const divider = ALL_DIVIDERS.find(
-                ({ name }) => name === generatedBlock.content,
-            );
-            if (!divider) {
-                throw new Error("Generated block has an invalid divider");
-            }
-            return { ...base, type: "divider", content: divider.name };
-        }
-        case "formula":
-            return {
-                ...base,
-                type: "formula",
-                content: stripMathDelimiters(generatedBlock.content),
-            };
-        case "table": {
-            let parsedContent: unknown;
-            try {
-                parsedContent = JSON.parse(generatedBlock.content);
-            } catch {
-                throw new Error("Generated table content is not valid JSON");
-            }
-            const result = TableStateSchema.safeParse(parsedContent);
-            if (!result.success) {
-                throw new Error("Generated table content has an invalid shape");
-            }
-            return { ...base, type: "table", content: result.data };
-        }
-        case "canvas": {
-            let parsedContent: unknown;
-            try {
-                parsedContent = JSON.parse(generatedBlock.content);
-            } catch {
-                throw new Error("Generated canvas content is not valid JSON");
-            }
-            const result =
-                CanvasEditorContentSchema.safeParse(parsedContent);
-            if (!result.success) {
-                throw new Error("Generated canvas content has an invalid shape");
-            }
-            return { ...base, type: "canvas", content: result.data };
-        }
-    }
-};
-
-export async function generateAiNote(
-    prompt: string,
-    addSaveBlock: (editorData: EditorDataType) => void,
-=======
 async function streamNote(
     payload: { command: string } | RegenerateRequest,
     onBlock: (block: GeneratedBlock) => void | Promise<void>,
     signal: AbortSignal,
->>>>>>> Stashed changes
 ) {
     const isRewrite = "index" in payload;
     const firstIndex = isRewrite ? payload.index : 0;
@@ -288,7 +188,11 @@ async function toEditorData(block: GeneratedBlock): Promise<EditorDataType> {
             return { ...base, type: "code", content: block.content, language };
         }
         case "formula":
-            return { ...base, type: "formula", content: block.content };
+            return {
+                ...base,
+                type: "formula",
+                content: stripMathDelimiters(block.content),
+            };
     }
 }
 
@@ -372,9 +276,12 @@ export async function regenerateAiBlock(
     );
 
     if (!replacement) throw new Error("The note stream was interrupted.");
-    const content = replacement.type === "block"
-        ? JSON.stringify(await markdownToTiptap(replacement.content))
-        : replacement.content;
+    let content = replacement.content;
+    if (replacement.type === "block") {
+        content = JSON.stringify(await markdownToTiptap(content));
+    } else if (replacement.type === "formula") {
+        content = stripMathDelimiters(content);
+    }
     signal.throwIfAborted();
 
     return { target, content };

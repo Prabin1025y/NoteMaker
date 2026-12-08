@@ -82,7 +82,7 @@ export default function AiBlockGenerator({ noteId }: { noteId: string }) {
                 );
                 controller.signal.throwIfAborted();
                 if (!useNoteStore.getState().replaceBlockContent(target, content)) {
-                    toast.info("The selected block changed during the rewrite.", {
+                    toast.info("The selected block changed or is open for editing.", {
                         toasterId: "normal",
                     });
                 }

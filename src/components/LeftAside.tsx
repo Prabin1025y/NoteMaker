@@ -31,18 +31,12 @@ interface LeftAsideProps {
 const COLLAPSED_WIDTH = "w-11 md:w-[52px]";
 const EXPANDED_WIDTH = "w-52 md:w-60";
 
-<<<<<<< Updated upstream
 const LeftAside = ({
     openBlockEditor,
     isExpanded,
     onExpandedChange,
 }: LeftAsideProps) => {
-    const { isGenerating, setIsAiOpen } = useNoteStore();
-=======
-const LeftAside = ({ openBlockEditor }: LeftAsideProps) => {
-    const [isExpanded, setIsExpanded] = useState(false);
     const { isGenerating, setAiDialog } = useNoteStore();
->>>>>>> Stashed changes
 
     const handleBlockClick = (block: BlockItem) => {
         const base = {
@@ -192,17 +186,11 @@ const LeftAside = ({ openBlockEditor }: LeftAsideProps) => {
                             <>
                                 <button
                                     type="button"
-<<<<<<< Updated upstream
-                                    onClick={() => setIsAiOpen(true)}
-                                    title="AI Block Generator"
-                                    className="group-hover/aside:hidden max-md:hidden flex h-9 w-9 items-center justify-center rounded-lg text-primary transition-colors hover:bg-tint"
-=======
                                     onClick={() => setAiDialog({ type: "generate" })}
                                     disabled={isGenerating}
                                     title="Generate with AI"
                                     aria-label="Generate with AI"
-                                    className="group-hover/aside:hidden flex h-9 w-9 items-center justify-center rounded-lg text-primary transition-colors hover:bg-tint disabled:opacity-50"
->>>>>>> Stashed changes
+                                    className="group-hover/aside:hidden max-md:hidden flex h-9 w-9 items-center justify-center rounded-lg text-primary transition-colors hover:bg-tint disabled:opacity-50"
                                 >
                                     <Sparkles size={18} />
                                 </button>

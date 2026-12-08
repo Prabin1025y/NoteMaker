@@ -58,11 +58,7 @@ export default function FormulaBlock({
             >
                 {!readOnly && (
                     <div
-<<<<<<< Updated upstream
-                        className={`hidden border group-hover:flex max-md:group-data-[mobile-active=true]/add:flex absolute right-2 top-2 z-10 items-center w-fit rounded-md overflow-hidden`}
-=======
-                        className="pointer-events-none absolute right-2 top-2 z-10 flex w-fit items-center overflow-hidden rounded-md border opacity-0 group-hover:pointer-events-auto group-hover:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100"
->>>>>>> Stashed changes
+                        className="pointer-events-none absolute right-2 top-2 z-10 flex w-fit items-center overflow-hidden rounded-md border opacity-0 group-hover:pointer-events-auto group-hover:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100 max-md:group-data-[mobile-active=true]/add:pointer-events-auto max-md:group-data-[mobile-active=true]/add:opacity-100"
                     >
                         <BlockCopyActions
                             onCopy={onCopy}
