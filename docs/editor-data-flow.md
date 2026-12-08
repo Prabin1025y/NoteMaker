@@ -61,9 +61,10 @@ modal. The main entry points are:
 - **Keyboard shortcuts:** the note page maps shortcuts to block types and
   creates the corresponding typed initial payload.
 - **AI-generated blocks:** [`generate-note.ts`](../src/lib/generate-note.ts)
-  validates streamed block types, converts generated Markdown to Tiptap
-  `JSONContent`, parses/validates table and canvas JSON, and constructs the
-  appropriate `EditorDataType` variant before calling `addSaveBlock`.
+  reads the Note AI event stream, converts Markdown to Tiptap `JSONContent`,
+  and adds each text, code, or formula block as it arrives. A rewrite updates
+  the selected block's content after the stream completes and the editor
+  verifies the block still matches the snapshot used for the request.
 
 The page renders the modal with its `handleSaveBlock` callback. Closing after
 save resets the editor payload to a fresh general-block/add value.

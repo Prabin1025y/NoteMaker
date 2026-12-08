@@ -20,11 +20,12 @@ import {
 } from "@/validation/editorData";
 import { ALL_DIVIDERS } from "@/utils/Dividers";
 import { copyBlockToClipboard } from "@/utils/blockClipboard";
+import { canRegenerateBlock } from "@/lib/generate-note";
+import BlockActionButton from "@/components/ui/BlockActionButton";
 import {
     ClipboardPaste,
     ChevronDown,
     ChevronUp,
-    Loader,
     Plus,
     PlusIcon,
     Sparkles,
@@ -123,7 +124,7 @@ const MainPage = ({ openBlockEditor, noteRef, editingBlock, editorContentRef }: 
         isReadOnly,
         isGenerating,
         setCopiedContent,
-        setIsAiOpen,
+        setAiDialog,
     } = useNoteStore();
     const [showScrollTopBottom, setShowScrollTopBottom] = useState([
         false,
@@ -301,7 +302,26 @@ const MainPage = ({ openBlockEditor, noteRef, editingBlock, editorContentRef }: 
                             blocks.map((block, i) => {
                                 const editorData = getEditorDataForBlock(block);
                                 if (!editorData) return null;
+<<<<<<< Updated upstream
                                 const isEditing = editingBlock?.action === "save" && editingBlock.id === block.id;
+=======
+                                const rewriteAction =
+                                    !isReadOnly &&
+                                    !isGenerating &&
+                                    canRegenerateBlock(block.type) ? (
+                                        <BlockActionButton
+                                            icon={<Sparkles className="max-w-5 group-hover/button:text-primary" />}
+                                            onClick={() =>
+                                                setAiDialog({
+                                                    type: "regenerate-block",
+                                                    publicId: block.publicId,
+                                                })
+                                            }
+                                        >
+                                            Rewrite with AI
+                                        </BlockActionButton>
+                                    ) : undefined;
+>>>>>>> Stashed changes
                                 const commonProps = {
                                     title: editorData.title,
                                     designId: editorData.designId,
@@ -324,6 +344,7 @@ const MainPage = ({ openBlockEditor, noteRef, editingBlock, editorContentRef }: 
                                             <GeneralBlock
                                                 {...commonProps}
                                                 content={editorData.content}
+                                                rewriteAction={rewriteAction}
                                             />
                                         );
                                         break;
@@ -349,6 +370,7 @@ const MainPage = ({ openBlockEditor, noteRef, editingBlock, editorContentRef }: 
                                                 {...commonProps}
                                                 language={editorData.language}
                                                 content={editorData.content}
+                                                rewriteAction={rewriteAction}
                                             />
                                         );
                                         break;
@@ -365,6 +387,7 @@ const MainPage = ({ openBlockEditor, noteRef, editingBlock, editorContentRef }: 
                                             <FormulaBlock
                                                 {...commonProps}
                                                 content={editorData.content}
+                                                rewriteAction={rewriteAction}
                                             />
                                         );
                                         break;
@@ -448,6 +471,7 @@ const MainPage = ({ openBlockEditor, noteRef, editingBlock, editorContentRef }: 
                                     </Fragment>
                                 );
                             })}
+<<<<<<< Updated upstream
                         {draftIndex === blocks.length && draftEditor}
                         {isGenerating && (
                             <div className="my-5 flex h-40 w-full animate-pulse items-center justify-center gap-3 rounded-xl border border-muted bg-card text-muted-foreground">
@@ -457,6 +481,8 @@ const MainPage = ({ openBlockEditor, noteRef, editingBlock, editorContentRef }: 
                                 </p>
                             </div>
                         )}
+=======
+>>>>>>> Stashed changes
                     </div>
 
                     <div className="mb-8 mt-3 flex flex-col gap-3 md:flex-row">
@@ -504,8 +530,8 @@ const MainPage = ({ openBlockEditor, noteRef, editingBlock, editorContentRef }: 
                                 <button
                                     type="button"
                                     disabled={isGenerating}
-                                    onClick={() => setIsAiOpen(true)}
-                                    className={`${isGenerating ? "cursor-not-allowed opacity-70" : ""} flex flex-1 flex-col items-center justify-center gap-3 rounded-xl bg-primary px-4 py-5 text-primary-foreground shadow-sm outline-none transition-[transform,filter] duration-150 hover:brightness-105 focus-visible:ring-2 focus-visible:ring-[color:var(--ds-focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--ds-surface-canvas)] active:scale-[0.99]`}
+                                    onClick={() => setAiDialog({ type: "generate" })}
+                                    className="flex flex-1 flex-col items-center justify-center gap-3 rounded-xl bg-primary px-4 py-5 text-primary-foreground shadow-sm outline-none transition-[transform,filter] duration-150 hover:brightness-105 focus-visible:ring-2 focus-visible:ring-[color:var(--ds-focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--ds-surface-canvas)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
                                 >
                                     <div
                                         className="grid h-9 w-9 shrink-0 place-items-center rounded-lg"
@@ -515,15 +541,9 @@ const MainPage = ({ openBlockEditor, noteRef, editingBlock, editorContentRef }: 
                                     >
                                         <Sparkles size={18} />
                                     </div>
-                                    <div>
-                                        <p className="text-center text-[13px] font-semibold">
-                                            Generate with AI
-                                        </p>
-                                        <p className="mt-0.5 text-center text-[11px] opacity-80">
-                                            Describe the block and let AI create
-                                            it
-                                        </p>
-                                    </div>
+                                    <p className="text-center text-[13px] font-semibold">
+                                        Generate with AI
+                                    </p>
                                 </button>
                             </>
                         )}

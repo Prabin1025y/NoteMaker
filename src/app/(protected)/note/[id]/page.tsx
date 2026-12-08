@@ -589,7 +589,7 @@ export default function NotePage() {
                 onExport={(options) => void handleExport(options)}
             />
 
-            <AiBlockGenerator />
+            <AiBlockGenerator key={noteId} noteId={noteId} />
         </div>
     );
 }

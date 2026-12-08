@@ -31,12 +31,18 @@ interface LeftAsideProps {
 const COLLAPSED_WIDTH = "w-11 md:w-[52px]";
 const EXPANDED_WIDTH = "w-52 md:w-60";
 
+<<<<<<< Updated upstream
 const LeftAside = ({
     openBlockEditor,
     isExpanded,
     onExpandedChange,
 }: LeftAsideProps) => {
     const { isGenerating, setIsAiOpen } = useNoteStore();
+=======
+const LeftAside = ({ openBlockEditor }: LeftAsideProps) => {
+    const [isExpanded, setIsExpanded] = useState(false);
+    const { isGenerating, setAiDialog } = useNoteStore();
+>>>>>>> Stashed changes
 
     const handleBlockClick = (block: BlockItem) => {
         const base = {
@@ -164,12 +170,12 @@ const LeftAside = ({
                             <div className="flex gap-2 items-center">
                                 <Button
                                     size="sm"
-                                    onClick={() => setIsAiOpen(true)}
+                                    onClick={() => setAiDialog({ type: "generate" })}
                                     disabled={isGenerating}
                                     className={`${isGenerating && "cursor-not-allowed opacity-70"} flex-1 bg-primary text-primary-foreground transition-[filter] duration-150 hover:brightness-105`}
                                 >
                                     <Sparkles size={14} />
-                                    AI Block Generator
+                                    Generate with AI
                                 </Button>
                                 <button
                                     type="button"
@@ -186,9 +192,17 @@ const LeftAside = ({
                             <>
                                 <button
                                     type="button"
+<<<<<<< Updated upstream
                                     onClick={() => setIsAiOpen(true)}
                                     title="AI Block Generator"
                                     className="group-hover/aside:hidden max-md:hidden flex h-9 w-9 items-center justify-center rounded-lg text-primary transition-colors hover:bg-tint"
+=======
+                                    onClick={() => setAiDialog({ type: "generate" })}
+                                    disabled={isGenerating}
+                                    title="Generate with AI"
+                                    aria-label="Generate with AI"
+                                    className="group-hover/aside:hidden flex h-9 w-9 items-center justify-center rounded-lg text-primary transition-colors hover:bg-tint disabled:opacity-50"
+>>>>>>> Stashed changes
                                 >
                                     <Sparkles size={18} />
                                 </button>

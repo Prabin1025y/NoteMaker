@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { EditIcon, Trash2Icon } from "lucide-react";
 import BlockActionButton from "../ui/BlockActionButton";
 import BlockCopyActions from "../ui/BlockCopyActions";
@@ -18,6 +18,7 @@ type FormulaBlockProps = {
     onDelete: () => void;
     onCopy?: () => void;
     onDuplicate?: () => void;
+    rewriteAction?: ReactNode;
 };
 
 export default function FormulaBlock({
@@ -31,6 +32,7 @@ export default function FormulaBlock({
     onDelete,
     onCopy,
     onDuplicate,
+    rewriteAction,
 }: FormulaBlockProps) {
     const iconClassName = "max-w-5 group-hover/button:scale-110 transition-transform";
     const colorOption =
@@ -56,12 +58,17 @@ export default function FormulaBlock({
             >
                 {!readOnly && (
                     <div
+<<<<<<< Updated upstream
                         className={`hidden border group-hover:flex max-md:group-data-[mobile-active=true]/add:flex absolute right-2 top-2 z-10 items-center w-fit rounded-md overflow-hidden`}
+=======
+                        className="pointer-events-none absolute right-2 top-2 z-10 flex w-fit items-center overflow-hidden rounded-md border opacity-0 group-hover:pointer-events-auto group-hover:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100"
+>>>>>>> Stashed changes
                     >
                         <BlockCopyActions
                             onCopy={onCopy}
                             onDuplicate={onDuplicate}
                         />
+                        {rewriteAction}
                         <BlockActionButton
                             icon={
                                 <EditIcon

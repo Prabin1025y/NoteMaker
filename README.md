@@ -20,6 +20,10 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 The existing workspace fonts are self-hosted in `public/fonts/`. See [SEO.md](SEO.md) for public pages, legal-draft release requirements, canonical URLs, and Google/Bing verification setup.
 
+## Note AI
+
+Set `NOTE_AGENT_API_URL` in the app's server environment to the NoteMakerAgent base URL, such as `http://127.0.0.1:5000` for local development. Set `NOTE_AGENT_API_TOKEN` to the same randomly generated service credential in both server environments, then restart both servers.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

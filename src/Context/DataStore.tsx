@@ -33,6 +33,10 @@ export type CopiedBlockType = Pick<
     "type" | "content" | "title" | "language" | "designId" | "colorOptionId"
 >;
 
+type NoteAiDialog =
+    | { type: "generate" }
+    | { type: "regenerate-block"; publicId: string };
+
 const getBlockSyncDiffData = (
     previousBlock: BlockType,
     nextBlock: BlockType,
@@ -135,7 +139,7 @@ type Store = {
     isExporting: boolean;
     isPreviewMode: boolean;
     doSaveImmediately: boolean;
-    isAiOpen: boolean;
+    aiDialog: NoteAiDialog | null;
     isGenerating: boolean;
     isEditorOpen: boolean;
     currentNote: NoteType | null;
@@ -152,7 +156,7 @@ type Store = {
     setIsExporting: (value: boolean) => void;
     setIsPreviewMode: (value: boolean) => void;
     setDoSaveImmediately: (value: boolean) => void;
-    setIsAiOpen: (value: boolean) => void;
+    setAiDialog: (dialog: NoteAiDialog | null) => void;
     setIsGenerating: (value: boolean) => void;
     setIsEditorOpen: (value: boolean) => void;
 
@@ -165,6 +169,7 @@ type Store = {
     initializeSyncedBlocks: () => void;
 
     addSaveBlock: (editorData: EditorDataType) => void;
+    replaceBlockContent: (source: BlockType, content: string) => boolean;
     addCopiedBlock: (
         content: CopiedBlockType,
         order: number | "auto",
@@ -200,7 +205,7 @@ export const useNoteStore = create<Store>()(
         isSyncing: false,
         isExporting: false,
         isPreviewMode: false,
-        isAiOpen: false,
+        aiDialog: null,
         isGenerating: false,
         isEditorOpen: false,
         doSaveImmediately: false,
@@ -211,7 +216,7 @@ export const useNoteStore = create<Store>()(
         setIsExporting: (value) => set({ isExporting: value }),
         setIsPreviewMode: (value) => set({ isPreviewMode: value }),
         setDoSaveImmediately: (value) => set({ doSaveImmediately: value }),
-        setIsAiOpen: (value) => set({ isAiOpen: value }),
+        setAiDialog: (dialog) => set({ aiDialog: dialog }),
         setIsGenerating: (value) => set({ isGenerating: value }),
         setIsEditorOpen: (value) => set({ isEditorOpen: value }),
         setEditorDataState: (data) => set({ editorDataState: data }),
@@ -425,6 +430,34 @@ export const useNoteStore = create<Store>()(
                     data: changedBlock,
                 });
             }
+        },
+
+        replaceBlockContent: (source, content) => {
+            const { blocks, currentNote, isReadOnly } = get();
+            if (isReadOnly || currentNote?.id !== source.noteId) return false;
+
+            // The public ID stays the same when saving assigns a database ID.
+            const current = blocks.find(
+                (block) => block.publicId === source.publicId,
+            );
+            if (!current) return false;
+
+            const changes = getBlockSyncDiffData(source, current);
+            if (Object.keys(changes).some((key) => key !== "order")) return false;
+            if (current.content === content) return true;
+
+            get().snapshotHistory();
+            set({
+                blocks: blocks.map((block) =>
+                    block === current ? { ...block, content } : block,
+                ),
+            });
+            get().pushToBlocksToBeSynced({
+                id: current.id,
+                action: "edit",
+                data: { content },
+            });
+            return true;
         },
 
         addCopiedBlock: (content, requestedOrder) => {
