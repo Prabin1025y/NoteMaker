@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Dialog } from "radix-ui";
 import { Lock, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { EditorialThemeScope } from "@/components/editorial/EditorialWorld";
 import {
     DEFAULT_PDF_EXPORT_OPTIONS,
     PdfExportOptions,
@@ -34,8 +35,9 @@ export default function ExportDrawer({
     return (
         <Dialog.Root open={open} onOpenChange={onOpenChange}>
             <Dialog.Portal>
-                <Dialog.Overlay className="fixed inset-0 z-50 bg-black/30" />
-                <Dialog.Content className="fixed inset-y-0 right-0 z-50 flex w-full max-w-sm flex-col border-l border-muted bg-card p-6 text-foreground shadow-xl motion-safe:animate-in motion-safe:slide-in-from-right motion-safe:duration-200">
+                <EditorialThemeScope>
+                    <Dialog.Overlay className="fixed inset-0 z-50 bg-black/30" />
+                    <Dialog.Content className="note-editor-canvas fixed inset-y-0 right-0 z-50 flex w-full max-w-sm flex-col border-l border-muted bg-card p-6 text-foreground shadow-xl motion-safe:animate-in motion-safe:slide-in-from-right motion-safe:duration-200">
                     <div className="flex items-center justify-between gap-4">
                         <Dialog.Title className="text-lg font-semibold">Export PDF</Dialog.Title>
                         <Dialog.Close asChild>
@@ -76,7 +78,8 @@ export default function ExportDrawer({
                         <Upload size={16} />
                         {isExporting ? "Exporting…" : "Download PDF"}
                     </Button>
-                </Dialog.Content>
+                    </Dialog.Content>
+                </EditorialThemeScope>
             </Dialog.Portal>
         </Dialog.Root>
     );

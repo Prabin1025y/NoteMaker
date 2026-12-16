@@ -2,6 +2,15 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "../styles/fonts.css";
+@import "./styles/editorial.css";
+@import "./styles/editorial-shared.css";
+@import "./styles/editorial-landing.css";
+@import "./styles/editorial-landing-sections.css";
+@import "./styles/editorial-pages.css";
+@import "./styles/editorial-dashboard-shell.css";
+@import "./styles/editorial-dashboard-content.css";
+@import "./styles/editorial-dashboard-content-part2.css";
+@import "./styles/editorial-note-editor.css";
 
 @import "../styles/_variables.scss";
 @import "../styles/_keyframe-animations.scss";

@@ -1,0 +1,390 @@
+/* Theme bridge for the note editor; layout and editor styling stay untouched. */
+.note-editor-theme-scope {
+  display: contents;
+}
+
+.note-editor-world {
+  --editor-muted-text: var(--muted);
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.note-editor-canvas {
+  --background: var(--bg);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface-2);
+  --popover-foreground: var(--ink);
+  --primary-foreground: var(--on-primary);
+  --secondary: var(--surface-2);
+  --secondary-foreground: var(--ink-soft);
+  --muted: var(--surface-3);
+  --muted-foreground: var(--editor-muted-text);
+  --accent: color-mix(in srgb, var(--primary) 20%, var(--surface));
+  --accent-foreground: var(--primary);
+  --destructive: var(--danger);
+  --destructive-foreground: var(--on-primary);
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--primary);
+  --ds-focus-ring: var(--focus);
+  --ds-accent: var(--primary);
+  --ds-accent-soft: color-mix(in srgb, var(--primary) 28%, transparent);
+  --ds-danger: var(--danger);
+  --ds-surface-canvas: var(--bg);
+  --tt-theme-text: var(--ink);
+  --tt-bg-color: var(--bg);
+  --tt-border-color: var(--line);
+  --tt-border-color-tint: var(--surface-3);
+  --tt-sidebar-bg-color: var(--surface);
+  --tt-scrollbar-color: var(--line-strong);
+  --tt-cursor-color: var(--primary);
+  --tt-selection-color: color-mix(in srgb, var(--primary) 18%, transparent);
+  --tt-card-bg-color: var(--surface-2);
+  --tt-card-border-color: var(--line);
+  --tiptap-card-bg-color: var(--surface-2);
+  --tiptap-card-border-color: var(--line);
+  --tiptap-card-group-label-color: var(--ink-soft);
+  --tt-toolbar-bg-color: var(--surface);
+  --tt-toolbar-border-color: var(--line);
+  --tt-popover-bg-color: var(--surface-2);
+  --tt-popover-border-color: var(--line);
+  --tt-popover-text-color: var(--editor-muted-text);
+  --tt-dropdown-menu-bg-color: var(--surface-2);
+  --tt-dropdown-menu-text-color: var(--ink-soft);
+  --tt-dropdown-menu-label-color: var(--ink);
+  --tt-input-placeholder: var(--editor-muted-text);
+  --tt-input-border: var(--line);
+  --tt-input-border-focus: var(--primary);
+  color: var(--ink);
+}
+
+.note-editor-world[data-editorial-mode="light"] .note-editor-canvas {
+  color-scheme: light;
+}
+
+.note-editor-world[data-editorial-mode="dark"] .note-editor-canvas {
+  color-scheme: dark;
+}
+
+.note-editor-canvas > main {
+  background-color: var(--bg);
+  color: var(--ink);
+}
+
+.note-editor-canvas [class~="text-ink"] {
+  color: var(--ink);
+}
+
+.note-editor-canvas [class~="text-body"] {
+  color: var(--ink-soft);
+}
+
+.note-editor-canvas [class~="border-strong"] {
+  border-color: var(--line-strong);
+}
+
+.note-editor-canvas [class~="bg-brand-soft"] {
+  background-color: color-mix(in srgb, var(--primary) 18%, transparent);
+}
+
+.note-editor-canvas [class~="bg-tint"] {
+  background-color: color-mix(in srgb, var(--primary) 12%, transparent);
+}
+
+.note-editor-world .note-editor-toolbar-target {
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.note-editor-canvas > main > button[aria-label^="Scroll to"] {
+  background-color: var(--surface-2);
+  color: var(--ink-soft);
+}
+
+.note-editor-canvas > main > button[aria-label^="Scroll to"]:hover {
+  background-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.note-editor-canvas .tiptap-button.tiptap-button {
+  --tt-button-default-bg-color: transparent;
+  --tt-button-hover-bg-color: var(--surface-3);
+  --tt-button-active-bg-color: color-mix(in srgb, var(--primary) 16%, transparent);
+  --tt-button-active-bg-color-emphasized: color-mix(in srgb, var(--primary) 20%, transparent);
+  --tt-button-active-bg-color-subdued: var(--surface-3);
+  --tt-button-active-hover-bg-color: var(--line);
+  --tt-button-active-hover-bg-color-emphasized: color-mix(in srgb, var(--primary) 26%, transparent);
+  --tt-button-active-hover-bg-color-subdued: var(--line);
+  --tt-button-disabled-bg-color: transparent;
+  --tt-button-default-text-color: var(--ink-soft);
+  --tt-button-hover-text-color: var(--ink);
+  --tt-button-active-text-color: var(--primary);
+  --tt-button-active-text-color-emphasized: var(--primary);
+  --tt-button-active-text-color-subdued: var(--ink);
+  --tt-button-disabled-text-color: var(--editor-muted-text);
+  --tt-button-default-icon-color: var(--ink-soft);
+  --tt-button-hover-icon-color: var(--ink);
+  --tt-button-active-icon-color: var(--primary);
+  --tt-button-active-icon-color-emphasized: var(--primary);
+  --tt-button-active-icon-color-subdued: var(--ink);
+  --tt-button-disabled-icon-color: var(--editor-muted-text);
+  --tt-button-default-icon-sub-color: var(--editor-muted-text);
+  --tt-button-hover-icon-sub-color: var(--ink-soft);
+  --tt-button-active-icon-sub-color: var(--primary);
+  --tt-button-active-icon-sub-color-emphasized: var(--primary);
+  --tt-button-active-icon-sub-color-subdued: var(--ink-soft);
+  --tt-button-disabled-icon-sub-color: var(--editor-muted-text);
+  --tt-button-default-dropdown-arrows-color: var(--ink-soft);
+  --tt-button-hover-dropdown-arrows-color: var(--ink);
+  --tt-button-active-dropdown-arrows-color: var(--primary);
+  --tt-button-active-dropdown-arrows-color-emphasized: var(--primary);
+  --tt-button-active-dropdown-arrows-color-subdued: var(--ink);
+  --tt-button-disabled-dropdown-arrows-color: var(--editor-muted-text);
+}
+
+.note-editor-canvas .tiptap-button.tiptap-button[data-style="primary"] {
+  --tt-button-default-bg-color: var(--primary);
+  --tt-button-hover-bg-color: var(--primary-hover);
+  --tt-button-default-text-color: var(--on-primary);
+  --tt-button-hover-text-color: var(--on-primary);
+  --tt-button-default-icon-color: var(--on-primary);
+  --tt-button-hover-icon-color: var(--on-primary);
+}
+
+.note-editor-world .note-editor-header {
+  border-bottom-color: var(--line);
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  color: var(--ink);
+  font-family: var(--font-manrope);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--line) 52%, transparent);
+}
+
+.note-editor-world .note-editor-header [class~="bg-muted"] {
+  background-color: var(--line);
+}
+
+.note-editor-world .note-editor-header [class~="text-muted-foreground"],
+.note-editor-world .note-editor-header [class~="text-muted-foreground/70"] {
+  color: var(--muted);
+}
+
+.note-editor-world .note-editor-header .note-editor-home {
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-weight: 750;
+}
+
+.note-editor-world .note-editor-header .note-editor-home svg {
+  color: var(--primary);
+}
+
+.note-editor-world .note-editor-header .note-editor-home:hover {
+  border-color: var(--line);
+  background: var(--surface-3);
+  color: var(--ink);
+}
+
+.note-editor-world .note-editor-header button[aria-label="Choose another note in this folder"] {
+  color: var(--ink);
+  font-family: var(--font-instrument), Georgia, serif;
+  font-size: 1.12rem;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+
+.note-editor-world .note-editor-header button[aria-label="Choose another note in this folder"]:hover {
+  color: var(--primary);
+}
+
+.note-editor-world .note-editor-header .note-editor-search-input {
+  height: 34px;
+  border-color: var(--line);
+  border-radius: 11px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.note-editor-world .note-editor-header .note-editor-search-input::placeholder {
+  color: var(--muted);
+}
+
+.note-editor-world .note-editor-header .note-editor-search-input:focus {
+  border-color: var(--focus);
+  background: var(--surface-2);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 15%, transparent);
+}
+
+.note-editor-world .note-editor-theme-toggle {
+  display: inline-flex;
+  width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--ink-soft);
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+.note-editor-world .note-editor-theme-toggle:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-3);
+  color: var(--ink);
+}
+
+.note-editor-world .note-editor-readonly {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.note-editor-world .note-editor-icon-action {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  color: var(--muted);
+}
+
+.note-editor-world .note-editor-icon-action:hover:not(:disabled) {
+  background: var(--surface-3);
+  color: var(--ink);
+}
+
+.note-editor-world .note-editor-header .note-editor-action {
+  min-height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding-inline: 13px;
+  background: var(--surface-2);
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+  font-weight: 750;
+  box-shadow: none;
+}
+
+.note-editor-world .note-editor-header .note-editor-action:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  filter: none;
+}
+
+.note-editor-world .note-editor-header .note-editor-action.is-active {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.note-editor-world .note-editor-header .note-editor-action--primary {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+  box-shadow: 0 10px 22px -18px color-mix(in srgb, var(--primary) 80%, transparent);
+}
+
+.note-editor-world .note-editor-header .note-editor-action--primary:hover:not(:disabled) {
+  border-color: var(--primary-hover);
+  background: var(--primary-hover);
+  color: var(--on-primary);
+}
+
+.note-editor-world .note-editor-header .note-editor-action--primary > span[class~="bg-secondary"] {
+  border-color: var(--surface-2);
+  background: var(--accent);
+}
+
+.note-editor-world .note-editor-share-popover {
+  border-color: var(--line);
+  border-radius: 17px;
+  background: var(--surface-2);
+  color: var(--ink);
+  box-shadow: 0 26px 60px -26px color-mix(in srgb, #17120c 46%, transparent);
+}
+
+.note-editor-world .note-editor-share-popover [class~="bg-primary/20"] {
+  background: color-mix(in srgb, var(--primary) 15%, transparent);
+  color: var(--primary);
+}
+
+.note-editor-world .note-editor-share-popover [class~="text-muted-foreground"] {
+  color: var(--muted);
+}
+
+.note-editor-world .note-editor-share-popover [role="switch"] {
+  background: var(--line-strong);
+}
+
+.note-editor-world .note-editor-share-popover [role="switch"][aria-checked="true"] {
+  background: var(--primary);
+}
+
+.note-editor-world .note-editor-share-popover .note-editor-share-input {
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.note-editor-world .note-editor-sidebar {
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-family: var(--font-manrope);
+}
+
+.note-editor-world .note-editor-sidebar [class~="border-muted"],
+.note-editor-world .note-editor-sidebar [class~="border-b"] {
+  border-color: var(--line);
+}
+
+.note-editor-world .note-editor-sidebar [class~="bg-muted"] {
+  background-color: var(--line);
+}
+
+.note-editor-world .note-editor-sidebar [class~="text-muted-foreground"],
+.note-editor-world .note-editor-sidebar [class~="text-muted-foreground/70"] {
+  color: var(--muted);
+}
+
+.note-editor-world .note-editor-sidebar [class~="text-foreground/80"] {
+  color: var(--ink-soft);
+}
+
+.note-editor-world .note-editor-sidebar [class~="text-primary"] {
+  color: var(--primary);
+}
+
+.note-editor-world .note-editor-sidebar button[class~="bg-primary"] {
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 750;
+}
+
+.note-editor-world .note-editor-sidebar button[class~="bg-primary"]:hover {
+  background: var(--primary-hover);
+}
+
+.note-editor-world .note-editor-sidebar button:not([class~="bg-primary"]):hover {
+  background: var(--surface-3);
+  color: var(--ink);
+}
+
+.note-editor-world .note-editor-sidebar button[class~="hover:bg-primary/20"]:hover {
+  background: color-mix(in srgb, var(--primary) 13%, transparent);
+  color: var(--primary);
+}
+
+.note-editor-world .note-editor-sidebar button[class~="hover:bg-tint"]:hover {
+  background: color-mix(in srgb, var(--primary) 13%, transparent);
+}
+

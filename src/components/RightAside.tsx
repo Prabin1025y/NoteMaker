@@ -43,7 +43,7 @@ const RightAside = ({ isExpanded, onExpandedChange }: RightAsideProps) => {
         >
             <aside
                 aria-label="Note outline"
-                className={`relative flex h-full shrink-0 flex-col overflow-hidden border-l border-muted bg-card/60 transition-[width,opacity,transform] duration-300 ease-out max-[624px]:absolute max-[624px]:inset-y-0 max-[624px]:right-0 ${isCollapsed ? "w-9 md:w-10" : "w-48 md:w-56 max-[624px]:z-30 max-[624px]:bg-card max-[624px]:shadow-xl"}`}
+                className={`note-editor-sidebar relative flex h-full shrink-0 flex-col overflow-hidden border-l border-muted bg-card/60 transition-[width,opacity,transform] duration-300 ease-out max-[624px]:absolute max-[624px]:inset-y-0 max-[624px]:right-0 ${isCollapsed ? "w-9 md:w-10" : "w-48 md:w-56 max-[624px]:z-30 max-[624px]:bg-card max-[624px]:shadow-xl"}`}
             >
                 {isCollapsed && (
                     <div className="flex h-full flex-col items-center pt-3">

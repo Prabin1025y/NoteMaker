@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1000" viewBox="0 0 1400 1000" role="img" aria-labelledby="title desc">
+  <title id="title">Sample Eton Note page: How memory sticks</title>
+  <desc id="desc">A notebook page with highlighted study notes, a three-step review checklist, and a sticky note about retrieval practice.</desc>
+  <defs>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="#9f927e" opacity=".42"/>
+    </pattern>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#2c2114" flood-opacity=".22"/>
+    </filter>
+    <filter id="smallShadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#2c2114" flood-opacity=".2"/>
+    </filter>
+  </defs>
+
+  <rect width="1400" height="1000" rx="28" fill="#e9dfcc"/>
+  <rect x="34" y="34" width="1332" height="932" rx="24" fill="#d8c9b0"/>
+  <rect x="34" y="34" width="1332" height="932" rx="24" fill="url(#dots)"/>
+
+  <g transform="translate(102 82)">
+    <path d="M4 30V18C4 8 12 0 22 0h170c10 0 18 8 18 18v12" fill="#d59a34"/>
+    <rect x="4" y="24" width="206" height="34" rx="6" fill="#d59a34"/>
+    <text x="30" y="46" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="800" letter-spacing="2" fill="#2d2317">COGNITIVE PSYCH</text>
+  </g>
+  <g transform="translate(322 82)">
+    <path d="M4 30V18C4 8 12 0 22 0h126c10 0 18 8 18 18v12" fill="#dc7256"/>
+    <rect x="4" y="24" width="162" height="34" rx="6" fill="#dc7256"/>
+    <text x="28" y="46" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="800" letter-spacing="2" fill="#2d1711">MEMORY</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="90" y="100" width="1220" height="830" rx="12" fill="#fffaf0"/>
+    <rect x="118" y="100" width="1192" height="830" rx="10" fill="#fffdf7"/>
+  </g>
+  <path d="M148 100h18M148 112h18" stroke="#d75d3d" stroke-width="2" opacity=".2"/>
+  <line x1="172" y1="112" x2="172" y2="918" stroke="#df775c" stroke-width="2" opacity=".42"/>
+  <g stroke="#ded5c5" stroke-width="1.2">
+    <line x1="204" y1="264" x2="1278" y2="264"/><line x1="204" y1="322" x2="1278" y2="322"/>
+    <line x1="204" y1="380" x2="1278" y2="380"/><line x1="204" y1="438" x2="1278" y2="438"/>
+    <line x1="204" y1="496" x2="1278" y2="496"/><line x1="204" y1="554" x2="1278" y2="554"/>
+    <line x1="204" y1="612" x2="1278" y2="612"/><line x1="204" y1="670" x2="1278" y2="670"/>
+    <line x1="204" y1="728" x2="1278" y2="728"/><line x1="204" y1="786" x2="1278" y2="786"/>
+    <line x1="204" y1="844" x2="1278" y2="844"/><line x1="204" y1="902" x2="1278" y2="902"/>
+  </g>
+
+  <text x="210" y="158" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" font-weight="750" letter-spacing="1.5" fill="#756b60">COGNITIVE PSYCH  /  MEMORY</text>
+  <text x="1188" y="158" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="750" fill="#756b60">06 BLOCKS</text>
+  <text x="204" y="228" font-family="Georgia, Cambria, serif" font-size="72" letter-spacing="-2.4" fill="#24211c">How memory</text>
+  <rect x="594" y="174" width="276" height="60" rx="5" fill="#d1e55d" transform="rotate(-1 594 174)"/>
+  <text x="612" y="228" font-family="Georgia, Cambria, serif" font-style="italic" font-size="72" letter-spacing="-2.4" fill="#c84424">sticks</text>
+
+  <text x="210" y="282" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="20" font-weight="600" fill="#544d44">Why review is a design choice, not a rescue mission.</text>
+
+  <g transform="translate(210 332)">
+    <rect width="650" height="94" rx="18" fill="#d4e663"/>
+    <circle cx="38" cy="47" r="15" fill="#28300d"/>
+    <path d="m32 47 4 4 8-9" fill="none" stroke="#d4e663" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="68" y="41" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="800" letter-spacing="1.5" fill="#2b3210">THE BIG IDEA</text>
+    <text x="68" y="68" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="21" font-weight="650" fill="#28300d">Forgetting is predictable. Review can be planned.</text>
+  </g>
+
+  <text x="210" y="482" font-family="Georgia, Cambria, serif" font-size="36" fill="#26221d">What happens after a lecture?</text>
+  <text x="210" y="530" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="21" fill="#4f4941">Without retrieval, recall drops steeply in the first day,</text>
+  <text x="210" y="564" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="21" fill="#4f4941">then levels out. The curve is not a reason to cram —</text>
+  <text x="210" y="598" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="21" fill="#4f4941">it is a map for spacing.</text>
+
+  <text x="210" y="664" font-family="Georgia, Cambria, serif" font-size="34" fill="#26221d">Three review moments</text>
+
+  <g transform="translate(210 704)">
+    <rect x="0" y="0" width="28" height="28" rx="7" fill="#1f766c"/>
+    <path d="m7 14 5 5 9-11" fill="none" stroke="#fffaf3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="48" y="21" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="20" font-weight="650" fill="#37332d">Same day — write what you remember</text>
+
+    <rect x="0" y="58" width="28" height="28" rx="7" fill="#1f766c"/>
+    <path d="m7 72 5 5 9-11" fill="none" stroke="#fffaf3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="48" y="79" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="20" font-weight="650" fill="#37332d">Day three — answer two exam-style questions</text>
+
+    <rect x="0" y="116" width="28" height="28" rx="7" fill="none" stroke="#7e7569" stroke-width="2"/>
+    <text x="48" y="137" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="20" font-weight="650" fill="#37332d">Day seven — teach the idea in five minutes</text>
+  </g>
+
+  <g transform="translate(954 342) rotate(3.5 140 120)" filter="url(#smallShadow)">
+    <rect width="284" height="242" rx="8" fill="#d7a23f"/>
+    <rect x="0" y="0" width="52" height="22" rx="3" fill="#f3e7ce" opacity=".72"/>
+    <text x="28" y="68" font-family="Caveat, Segoe Print, cursive" font-size="31" font-weight="600" fill="#2c2115">Review → recall →</text>
+    <text x="28" y="106" font-family="Caveat, Segoe Print, cursive" font-size="31" font-weight="600" fill="#2c2115">repeat.</text>
+    <line x1="28" y1="128" x2="248" y2="128" stroke="#2c2115" stroke-width="1.5" opacity=".35"/>
+    <text x="28" y="166" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="750" letter-spacing="1.2" fill="#2c2115">REMEMBER</text>
+    <text x="28" y="194" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" font-weight="600" fill="#2c2115">Memory strengthens when</text>
+    <text x="28" y="218" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" font-weight="600" fill="#2c2115">we pull it back out.</text>
+  </g>
+
+  <g transform="translate(956 686)">
+    <path d="M0 0h24" stroke="#d75d3d" stroke-width="3" stroke-linecap="round"/>
+    <text x="36" y="7" font-family="Caveat, Segoe Print, cursive" font-size="30" font-weight="600" fill="#b94024">Plan the return.</text>
+    <path d="M38 28c38 4 68-2 104-24" fill="none" stroke="#b94024" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="m130 1 14 2-8 12" fill="none" stroke="#b94024" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <text x="210" y="892" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#857a6d">ETON NOTE  ·  MEMORY SERIES</text>
+  <text x="1226" y="892" font-family="Georgia, Cambria, serif" font-size="18" fill="#857a6d">03</text>
+</svg>

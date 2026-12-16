@@ -152,7 +152,7 @@ const LeftAside = ({
         >
             <aside
                 aria-label="Block tools"
-                className={`relative group/aside flex h-full shrink-0 flex-col overflow-hidden border-r border-muted bg-card/50 transition-[width] duration-300 ease-out max-[624px]:absolute max-[624px]:inset-y-0 max-[624px]:left-0 ${isExpanded ? `${EXPANDED_WIDTH} max-[624px]:z-30 max-[624px]:bg-card max-[624px]:shadow-xl` : COLLAPSED_WIDTH}`}
+                className={`note-editor-sidebar relative group/aside flex h-full shrink-0 flex-col overflow-hidden border-r border-muted bg-card/50 transition-[width] duration-300 ease-out max-[624px]:absolute max-[624px]:inset-y-0 max-[624px]:left-0 ${isExpanded ? `${EXPANDED_WIDTH} max-[624px]:z-30 max-[624px]:bg-card max-[624px]:shadow-xl` : COLLAPSED_WIDTH}`}
             >
                 <div className="flex flex-1 flex-col overflow-y-auto overflow-x-hidden py-3">
                     {/* AI Generator button */}

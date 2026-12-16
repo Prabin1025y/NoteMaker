@@ -6,6 +6,7 @@ import { Dialog } from "radix-ui";
 import { toast } from "sonner";
 import { useNoteStore } from "@/Context/DataStore";
 import { Button } from "@/components/ui/button";
+import { EditorialThemeScope } from "@/components/editorial/EditorialWorld";
 import {
     generateAiNote,
     NOTE_AI_COMMAND_LIMIT,
@@ -121,7 +122,7 @@ export default function AiBlockGenerator({ noteId }: { noteId: string }) {
 
     if (isGenerating) {
         return (
-            <div className="flex shrink-0 items-center justify-center gap-4 border-t border-muted bg-card px-4 py-2">
+            <div className="note-editor-canvas flex shrink-0 items-center justify-center gap-4 border-t border-muted bg-card px-4 py-2">
                 <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Loader size={16} className="animate-spin" aria-hidden="true" />
                     {isRewrite ? "Rewriting block…" : "Generating note…"}
@@ -146,10 +147,11 @@ export default function AiBlockGenerator({ noteId }: { noteId: string }) {
             }}
         >
             <Dialog.Portal>
-                <Dialog.Overlay className="fixed inset-0 z-60 bg-black/30 backdrop-blur-[2px]" />
+                <EditorialThemeScope>
+                    <Dialog.Overlay className="fixed inset-0 z-60 bg-black/30 backdrop-blur-[2px]" />
                 <Dialog.Content
                     aria-describedby={undefined}
-                    className="fixed left-1/2 top-1/2 z-60 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg border border-muted bg-card shadow-lg animate-in fade-in zoom-in-95 duration-200"
+                    className="note-editor-canvas fixed left-1/2 top-1/2 z-60 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg border border-muted bg-card shadow-lg animate-in fade-in zoom-in-95 duration-200"
                 >
                     <form
                         onSubmit={(event) => {
@@ -230,6 +232,7 @@ export default function AiBlockGenerator({ noteId }: { noteId: string }) {
                         </div>
                     </form>
                 </Dialog.Content>
+                </EditorialThemeScope>
             </Dialog.Portal>
         </Dialog.Root>
     );

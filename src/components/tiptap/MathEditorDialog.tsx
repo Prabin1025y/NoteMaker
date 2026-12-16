@@ -7,6 +7,7 @@ import katex from "katex";
 import "katex/dist/katex.min.css";
 import { Button } from "@/components/ui/button";
 import { MATH_RENDER_OPTIONS, stripMathDelimiters } from "@/lib/math-content";
+import { EditorialThemeScope } from "@/components/editorial/EditorialWorld";
 
 interface MathEditorDialogProps {
     latex: string;
@@ -41,9 +42,10 @@ export default function MathEditorDialog({
     return (
         <Dialog.Root open onOpenChange={(open) => { if (!open) onClose(); }}>
             <Dialog.Portal>
-                <Dialog.Overlay className="fixed inset-0 z-70 bg-black/40" />
+                <EditorialThemeScope>
+                    <Dialog.Overlay className="fixed inset-0 z-70 bg-black/40" />
                 <Dialog.Content
-                    className="fixed left-1/2 top-1/2 z-80 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col overflow-y-auto rounded-lg border border-border bg-card p-5 text-foreground shadow-xl sm:p-6"
+                    className="note-editor-canvas fixed left-1/2 top-1/2 z-80 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col overflow-y-auto rounded-lg border border-border bg-card p-5 text-foreground shadow-xl sm:p-6"
                     onOpenAutoFocus={(event) => { event.preventDefault(); input.current?.focus(); }}
                     onCloseAutoFocus={(event) => { event.preventDefault(); onRestoreFocus(); }}
                     onEscapeKeyDown={(event) => { event.preventDefault(); event.stopPropagation(); onClose(); }}
@@ -87,6 +89,7 @@ export default function MathEditorDialog({
                         <Button type="button" size="lg" disabled={!canSave} onClick={save}>Save formula</Button>
                     </div>
                 </Dialog.Content>
+                </EditorialThemeScope>
             </Dialog.Portal>
         </Dialog.Root>
     );
