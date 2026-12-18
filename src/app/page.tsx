@@ -1,5 +1,3 @@
-import { redirect } from "next/navigation";
-import { auth } from "@/auth";
 import { EditorialWorld } from "@/components/editorial/EditorialWorld";
 import { LandingPage } from "@/components/editorial/LandingPage";
 import { SiteFooter } from "@/components/editorial/SiteFooter";
@@ -13,15 +11,15 @@ export const metadata = publicMetadata({
     path: "/",
 });
 
-export default async function HomePage() {
-    const session = await auth();
-    if (session) redirect("/dashboard");
-
+export default function HomePage() {
     return (
         <EditorialWorld>
             <JsonLd data={SITE_SCHEMA} />
-            <div className="site-shell">
-                <a href="#top" className="skip-link">
+            <div className="min-h-dvh overflow-clip bg-[var(--bg)]">
+                <a
+                    href="#top"
+                    className="fixed left-3 top-3 z-[120] -translate-y-[160%] rounded-full bg-[var(--ink)] px-4 py-2.5 text-[0.78rem] font-extrabold text-[var(--bg)] transition-transform duration-150 focus:translate-y-0"
+                >
                     Skip to content
                 </a>
                 <SiteHeader />

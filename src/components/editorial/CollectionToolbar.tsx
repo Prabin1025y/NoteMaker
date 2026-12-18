@@ -2,6 +2,7 @@
 
 import { LayoutGrid, List, Search, X } from "lucide-react";
 import { useDashboardStore } from "@/Context/DashboardStore";
+import { cn } from "@/lib/utils";
 import type { NoteLayout, NoteSortKey } from "@/types/misc";
 
 interface CollectionToolbarProps {
@@ -29,14 +30,21 @@ export function CollectionToolbar({
 
     const selectLayout = (nextLayout: NoteLayout) => setLayout(nextLayout);
 
+    const layoutButtonClassName = (isActive: boolean) =>
+        cn(
+            "inline-flex h-[30px] w-[31px] items-center justify-center rounded-full border-0 bg-transparent text-ed-muted transition-[background-color,color] duration-150 ease-[ease] hover:text-ed-ink",
+            isActive && "bg-ed-ink text-ed-bg hover:text-ed-bg",
+        );
+
     return (
-        <div className="collection-toolbar">
-            <div className="collection-toolbar-meta" aria-live="polite">
+        <div className="mb-4 flex min-h-[45px] items-center justify-between gap-4 max-[520px]:flex-col max-[520px]:items-start max-[520px]:gap-[10px]">
+            <div className="min-w-0 text-[0.71rem] font-[650] text-ed-muted" aria-live="polite">
                 {searchQuery.trim() ? (
-                    <span className="active-filter-chip">
+                    <span className="inline-flex max-w-full items-center gap-[6px] rounded-full border border-ed-line bg-ed-surface-2 py-[5px] pl-[10px] pr-[6px] font-[750] text-ed-ink-soft">
                         <Search size={13} /> &ldquo;{searchQuery.trim()}&rdquo;
                         <button
                             type="button"
+                            className="inline-flex size-[23px] items-center justify-center rounded-full border-0 bg-ed-surface-3 text-ed-ink-soft"
                             onClick={() => setSearchQuery("")}
                             aria-label="Clear search filter"
                         >
@@ -45,17 +53,17 @@ export function CollectionToolbar({
                     </span>
                 ) : (
                     <span>
-                        Showing <strong>{shownCount}</strong> of{" "}
-                        <strong>{totalCount}</strong>
+                        Showing <strong className="font-extrabold text-ed-ink">{shownCount}</strong> of{" "}
+                        <strong className="font-extrabold text-ed-ink">{totalCount}</strong>
                     </span>
                 )}
             </div>
 
-            <div className="collection-toolbar-controls">
-                <label className="sort-control">
+            <div className="flex items-center gap-2 max-[520px]:w-full">
+                <label>
                     <span className="sr-only">Sort notes</span>
                     <select
-                        className="sort-select"
+                        className="h-[38px] cursor-pointer rounded-full border border-ed-line bg-ed-surface-2 px-[13px] text-[0.7rem]! font-[750]! text-ed-ink-soft outline-none! hover:border-ed-ink-soft focus-visible:border-ed-ink-soft focus-visible:outline-none! max-[520px]:flex-1"
                         value={sort}
                         onChange={(event) =>
                             setSort(event.target.value as NoteSortKey)
@@ -69,13 +77,13 @@ export function CollectionToolbar({
                     </select>
                 </label>
                 <div
-                    className="layout-toggle"
+                    className="inline-flex gap-[2px] rounded-full border border-ed-line bg-ed-surface-2 p-[3px]"
                     role="group"
                     aria-label="Collection layout"
                 >
                     <button
                         type="button"
-                        className={layout === "grid" ? "is-active" : undefined}
+                        className={layoutButtonClassName(layout === "grid")}
                         aria-label="Grid layout"
                         aria-pressed={layout === "grid"}
                         onClick={() => selectLayout("grid")}
@@ -84,7 +92,7 @@ export function CollectionToolbar({
                     </button>
                     <button
                         type="button"
-                        className={layout === "list" ? "is-active" : undefined}
+                        className={layoutButtonClassName(layout === "list")}
                         aria-label="List layout"
                         aria-pressed={layout === "list"}
                         onClick={() => selectLayout("list")}

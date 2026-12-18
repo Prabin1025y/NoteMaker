@@ -110,58 +110,101 @@ const guides = [
 
 export function GuidesPage() {
     return (
-        <main id="main-content" tabIndex={-1} className="subpage guides-page">
-            <section className="subpage-hero subpage-hero--guides">
-                <div className="site-container subpage-hero-inner">
-                    <Link href="/" className="back-link">
+        <main id="main-content" tabIndex={-1} className="min-h-[70vh]">
+            <section className="relative overflow-hidden border-b border-ed-line bg-ed-surface bg-[repeating-linear-gradient(to_bottom,transparent_0,transparent_39px,color-mix(in_srgb,var(--line)_30%,transparent)_39px,color-mix(in_srgb,var(--line)_30%,transparent)_40px)] pt-[68px] pb-16 after:absolute after:inset-y-0 after:left-[max(18px,calc((100vw-1180px)/2-24px))] after:w-px after:bg-[color-mix(in_srgb,var(--primary)_45%,transparent)] after:content-[''] max-sm:pt-[44px] max-sm:pb-[58px]">
+                <div className="relative z-[1] mx-auto w-[min(1180px,calc(100%-48px))] max-sm:w-[min(100%-28px,1180px)]">
+                    <Link
+                        href="/"
+                        className="mb-[44px] inline-flex items-center gap-[7px] text-[0.76rem] font-[750] text-ed-muted transition-[color,gap] duration-[160ms] hover:gap-[10px] hover:text-ed-primary max-sm:mb-8"
+                    >
                         <ArrowLeft size={15} /> Back to the desk
                     </Link>
-                    <h1>
-                        Study guides for a <em>clearer desk.</em>
+                    <h1 className="m-0 max-w-[920px] font-editorial text-[clamp(3.6rem,7vw,6rem)] font-normal leading-[0.92] tracking-[-0.032em] [text-wrap:balance] max-sm:text-[clamp(3rem,14vw,4.2rem)]">
+                        Study guides for a{" "}
+                        <em className="font-normal text-ed-primary">clearer desk.</em>
                     </h1>
-                    <p>
+                    <p className="mt-[26px] max-w-[60ch] text-[1.02rem] leading-[1.72] text-ed-ink-soft">
                         Three short field guides for reading with intent, organizing
                         without ceremony, and turning a pile of notes into a useful
                         revision habit.
                     </p>
-                    <nav className="guides-jump" aria-label="Guide contents">
+                    <nav
+                        className="mt-9 flex flex-wrap gap-[9px] text-ed-ink-soft"
+                        aria-label="Guide contents"
+                    >
                         {guides.map((guide) => (
-                            <a key={guide.id} href={`#${guide.id}`}>
-                                <span>{guide.number}</span> {guide.title}
+                            <a
+                                key={guide.id}
+                                href={`#${guide.id}`}
+                                className="inline-flex items-center gap-2 rounded-full border border-ed-line-strong bg-ed-surface-2 px-[13px] py-2 text-[0.7rem] font-[750] transition-[border-color,transform] duration-[160ms] hover:-translate-y-0.5 hover:border-ed-primary"
+                            >
+                                <span className="font-editorial text-[0.95rem] text-ed-primary">
+                                    {guide.number}
+                                </span>{" "}
+                                {guide.title}
                             </a>
                         ))}
                     </nav>
                 </div>
             </section>
 
-            <div className="site-container guides-list">
+            <div className="mx-auto w-[min(1180px,calc(100%-48px))] pb-[50px] max-sm:w-[min(100%-28px,1180px)]">
                 {guides.map((guide) => (
-                    <article className="guide-article" id={guide.id} key={guide.id}>
-                        <aside className="guide-article-aside">
-                            <span className="guide-article-number">{guide.number}</span>
-                            <h2>{guide.title}</h2>
-                            <p>{guide.summary}</p>
-                            <span className="guide-read-time">
+                    <article
+                        className="grid grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] gap-[clamp(50px,9vw,130px)] border-b border-ed-line pt-[90px] pb-24 scroll-mt-[90px] max-[900px]:grid-cols-1 max-[900px]:gap-[42px] max-sm:pt-[62px] max-sm:pb-[68px]"
+                        id={guide.id}
+                        key={guide.id}
+                    >
+                        <aside className="sticky top-28 self-start max-[900px]:static max-[900px]:max-w-[580px]">
+                            <span className="inline-flex size-12 items-center justify-center rounded-full bg-ed-accent font-editorial text-[1.35rem] text-ed-accent-ink rotate-[-4deg]">
+                                {guide.number}
+                            </span>
+                            <h2 className="mt-6 font-editorial text-[clamp(2.35rem,3.9vw,3.45rem)] font-normal leading-[0.98] tracking-[-0.025em]">
+                                {guide.title}
+                            </h2>
+                            <p className="mt-[18px] mb-[19px] text-[0.9rem] leading-[1.7] text-ed-ink-soft">
+                                {guide.summary}
+                            </p>
+                            <span className="inline-flex items-center gap-1.5 text-[0.7rem] font-[750] text-ed-muted">
                                 <Clock3 size={14} /> {guide.time}
                             </span>
                         </aside>
-                        <div className="guide-article-body">
-                            <p className="guide-intro">{guide.intro}</p>
-                            {guide.sections.map((section) => (
-                                <section key={section.heading}>
-                                    <h3>{section.heading}</h3>
-                                    <p>{section.body}</p>
+                        <div className="max-w-[660px] max-[900px]:max-w-[680px]">
+                            <p className="mt-0 mb-9 font-editorial text-[clamp(1.55rem,2.2vw,2rem)] leading-[1.23] tracking-[-0.01em] text-ed-ink">
+                                {guide.intro}
+                            </p>
+                            {guide.sections.map((section, sectionIndex) => (
+                                <section
+                                    key={section.heading}
+                                    className={sectionIndex > 0 ? "mt-8" : undefined}
+                                >
+                                    <h3 className="mt-0 mb-2.5 text-[0.95rem] font-extrabold tracking-[-0.01em]">
+                                        {section.heading}
+                                    </h3>
+                                    <p className="m-0 text-[0.92rem] leading-[1.8] text-ed-ink-soft">
+                                        {section.body}
+                                    </p>
                                 </section>
                             ))}
-                            <div className="guide-template">
-                                <span className="guide-template-label">
+                            <div className="mt-[42px] rounded-[18px] border border-ed-line bg-ed-surface-2 px-7 py-[27px] [background-image:repeating-linear-gradient(to_bottom,transparent_0,transparent_35px,color-mix(in_srgb,var(--line)_34%,transparent)_35px,color-mix(in_srgb,var(--line)_34%,transparent)_36px)] max-sm:px-5 max-sm:py-[23px]">
+                                <span className="font-hand text-[1.25rem] font-semibold text-ed-primary">
                                     Try it in Eton Note
                                 </span>
-                                <h3>{guide.templateTitle}</h3>
-                                <ol>
+                                <h3 className="mt-0.5 mb-2.5 font-editorial text-[1.65rem] font-normal tracking-[-0.01em]">
+                                    {guide.templateTitle}
+                                </h3>
+                                <ol className="mt-[18px] grid list-none gap-2.5 p-0">
                                     {guide.template.map((item) => (
-                                        <li key={item}>
-                                            <Check size={15} /> {item}
+                                        <li
+                                            key={item}
+                                            className="flex items-start gap-[9px] text-[0.84rem] font-semibold leading-[1.5] text-ed-ink-soft"
+                                        >
+                                            <Check
+                                                size={15}
+                                                strokeWidth={2.6}
+                                                className="mt-0.5 shrink-0 text-ed-teal"
+                                            />{" "}
+                                            {item}
                                         </li>
                                     ))}
                                 </ol>
@@ -171,12 +214,13 @@ export function GuidesPage() {
                 ))}
             </div>
 
-            <section className="subpage-cta">
-                <div className="site-container subpage-cta-inner">
-                    <h2>
-                        Put the guide to work. <em>Open a note.</em>
+            <section className="border-t border-ed-line bg-ed-surface pt-[68px] pb-[76px]">
+                <div className="mx-auto flex w-[min(1180px,calc(100%-48px))] items-center justify-between gap-[30px] max-sm:w-[min(100%-28px,1180px)] max-sm:flex-col max-sm:items-start">
+                    <h2 className="m-0 font-editorial text-[clamp(2.5rem,4.5vw,4rem)] font-normal leading-[0.98] tracking-[-0.025em]">
+                        Put the guide to work.{" "}
+                        <em className="font-normal text-ed-primary">Open a note.</em>
                     </h2>
-                    <EditorialSignInButton className="btn btn-primary btn-lg">
+                    <EditorialSignInButton className="inline-flex min-h-[52px] w-auto items-center justify-center gap-[9px] rounded-full border border-transparent bg-ed-primary px-[26px] text-[0.9375rem] font-[750] leading-none tracking-[-0.01em] text-ed-on-primary shadow-[0_10px_24px_-18px_color-mix(in_srgb,var(--primary)_80%,transparent)] transition-[transform,background-color,border-color,color,box-shadow] duration-[180ms] [transition-timing-function:cubic-bezier(0.2,0.8,0.2,1)] hover:-translate-y-px hover:bg-ed-primary-hover active:translate-y-0 disabled:opacity-[0.48] max-sm:w-full">
                         Continue with Google <ArrowRight size={17} />
                     </EditorialSignInButton>
                 </div>

@@ -2,24 +2,24 @@ const blockHeights = [160, 240, 140, 320, 180];
 
 export default function MainPageSkeleton() {
     return (
-        <main className="flex-1 overflow-y-auto bg-background">
+        <main className="flex-1 overflow-y-auto bg-ed-bg">
             <div className="max-w-5xl mx-auto px-10 py-10">
                 <div className="flex flex-col gap-3 animate-pulse">
                     {blockHeights.map((height, index) => (
                         <div
                             key={index}
-                            className="border border-border rounded-xl bg-background p-6"
+                            className="border border-ed-line rounded-xl bg-ed-bg p-6"
                             style={{ height }}
                         >
                             <div className="flex items-start justify-between mb-5">
                                 <div className="space-y-3 flex-1">
-                                    <div className="h-6 w-56 rounded bg-muted-foreground" />
-                                    <div className="h-4 w-32 rounded bg-muted" />
+                                    <div className="h-6 w-56 rounded bg-ed-line-strong" />
+                                    <div className="h-4 w-32 rounded bg-ed-surface-3" />
                                 </div>
 
                                 <div className="flex gap-2">
-                                    <div className="h-8 w-8 rounded-lg bg-muted-foreground" />
-                                    <div className="h-8 w-8 rounded-lg bg-muted" />
+                                    <div className="h-8 w-8 rounded-lg bg-ed-line-strong" />
+                                    <div className="h-8 w-8 rounded-lg bg-ed-surface-3" />
                                 </div>
                             </div>
 
@@ -32,7 +32,7 @@ export default function MainPageSkeleton() {
                                 }).map((_, i) => (
                                     <div
                                         key={i}
-                                        className="h-4 rounded bg-muted"
+                                        className="h-4 rounded bg-ed-surface-3"
                                         style={{
                                             width: `${100 - (i % 4) * 10}%`,
                                         }}
@@ -43,8 +43,8 @@ export default function MainPageSkeleton() {
                     ))}
                 </div>
 
-                <div className="mt-4 flex items-center justify-center py-4 border border-dashed border-[#E8E8E8] rounded-xl">
-                    <div className="h-4 w-56 rounded bg-[#F0F0F0] animate-pulse" />
+                <div className="mt-4 flex items-center justify-center py-4 border border-dashed border-ed-line rounded-xl">
+                    <div className="h-4 w-56 rounded bg-ed-surface-3 animate-pulse" />
                 </div>
             </div>
         </main>

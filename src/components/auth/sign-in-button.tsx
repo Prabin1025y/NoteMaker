@@ -1,4 +1,7 @@
-import { signIn } from "@/auth";
+"use client";
+
+import Link from "next/link";
+import { signIn, useSession } from "next-auth/react";
 import { Button } from "../ui/button";
 import { cn } from "@/lib/utils";
 
@@ -46,29 +49,41 @@ export function SignInButton({
     className,
     fullWidth = false,
 }: SignInButtonProps) {
-    return (
-        <form
-            action={async () => {
-                "use server";
-                await signIn("google");
-            }}
-            className={fullWidth ? "w-full" : "inline-flex"}
-        >
+    const { status } = useSession();
+    const buttonClassName = cn(
+        "gap-2 cursor-pointer font-medium",
+        variant === "outline"
+            ? "bg-card/20 border-muted text-ink transition-all duration-500 hover:bg-background/80"
+            : "bg-primary text-primary-foreground border-transparent transition-[transform,filter,color] duration-500 hover:brightness-105 active:scale-[0.98]",
+        fullWidth && "w-full",
+        className,
+    );
+
+    if (status === "authenticated") {
+        return (
             <Button
+                asChild
                 size={size}
                 variant={variant}
-                className={cn(
-                    "gap-2 cursor-pointer font-medium",
-                    variant === "outline"
-                        ? "bg-card/20 border-muted text-ink transition-all duration-500 hover:bg-background/80"
-                        : "bg-primary text-primary-foreground border-transparent transition-[transform,filter,color] duration-500 hover:brightness-105 active:scale-[0.98]",
-                    fullWidth && "w-full",
-                    className,
-                )}
+                className={buttonClassName}
             >
-                <GoogleIcon />
-                {label}
+                <Link href="/dashboard" prefetch={false}>
+                    Open desk
+                </Link>
             </Button>
-        </form>
+        );
+    }
+
+    return (
+        <Button
+            type="button"
+            size={size}
+            variant={variant}
+            className={buttonClassName}
+            onClick={() => signIn("google")}
+        >
+            <GoogleIcon />
+            {label}
+        </Button>
     );
 }

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { signIn } from "next-auth/react";
+import Link from "next/link";
+import { signIn, useSession } from "next-auth/react";
 
 export function EditorialSignInButton({
     children,
@@ -13,6 +14,15 @@ export function EditorialSignInButton({
     redirectTo?: string;
 }) {
     const [loading, setLoading] = useState(false);
+    const { status } = useSession();
+
+    if (status === "authenticated") {
+        return (
+            <Link href={redirectTo} className={className} prefetch={false}>
+                Open desk
+            </Link>
+        );
+    }
 
     return (
         <button
@@ -28,7 +38,14 @@ export function EditorialSignInButton({
                 }
             }}
         >
-            {loading ? <span className="spinner" aria-hidden="true" /> : children}
+            {loading ? (
+                <span
+                    className="flex-none rounded-full border-2 border-current border-r-transparent [animation:spin_700ms_linear_infinite] size-4"
+                    aria-hidden="true"
+                />
+            ) : (
+                children
+            )}
         </button>
     );
 }

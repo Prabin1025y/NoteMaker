@@ -1,6 +1,7 @@
 "use client";
 
 import { Moon, Sun } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { useEditorialThemeStore } from "./theme-store";
 
 export function EditorialThemeToggle({
@@ -17,18 +18,16 @@ export function EditorialThemeToggle({
     return (
         <button
             type="button"
-            className={[
-                "theme-toggle",
-                showLabel ? "theme-toggle--labelled" : "",
-                className ?? "",
-            ]
-                .filter(Boolean)
-                .join(" ")}
+            className={cn(
+                "inline-flex size-[42px] flex-none items-center justify-center gap-2.5 rounded-full border border-[var(--line)] bg-[var(--surface-2)] text-[var(--ink-soft)] transition duration-150 hover:-translate-y-px hover:border-[var(--ink-soft)] hover:bg-[var(--surface)] hover:text-[var(--ink)]",
+                showLabel && "w-auto rounded-xl px-3.5 text-xs font-bold",
+                className,
+            )}
             onClick={toggleMode}
             aria-label={`Switch to ${nextMode} mode`}
             title={`Switch to ${nextMode} mode`}
         >
-            <span className="theme-toggle-icon" aria-hidden="true">
+            <span className="inline-flex items-center justify-center" aria-hidden="true">
                 {mode === "light" ? <Sun size={17} /> : <Moon size={17} />}
             </span>
             {showLabel && <span>{mode === "light" ? "Light mode" : "Dark mode"}</span>}

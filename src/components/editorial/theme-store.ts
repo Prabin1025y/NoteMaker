@@ -32,11 +32,26 @@ function isFontStyle(value: unknown): value is EditorialFontStyle {
     return value === "stylized" || value === "readable";
 }
 
+function applyThemeToDocument(
+    palette: EditorialPalette,
+    mode: EditorialMode,
+    fontStyle: EditorialFontStyle,
+) {
+    if (typeof document === "undefined") return;
+    const root = document.documentElement;
+    root.dataset.editorialTheme = palette;
+    root.dataset.editorialMode = mode;
+    root.dataset.editorialFont = fontStyle;
+    root.classList.toggle("dark", mode === "dark");
+    root.style.colorScheme = mode;
+}
+
 function persistTheme(
     palette: EditorialPalette,
     mode: EditorialMode,
     fontStyle: EditorialFontStyle,
 ) {
+    applyThemeToDocument(palette, mode, fontStyle);
     if (typeof window === "undefined") return;
     window.localStorage.setItem(
         STORAGE_KEY,
@@ -66,6 +81,7 @@ export const useEditorialThemeStore = create<EditorialThemeState>((set, get) => 
         } catch {
             // Ignore malformed local preference data and keep the paper default.
         }
+        applyThemeToDocument(palette, mode, fontStyle);
         set({ palette, mode, fontStyle, hydrated: true });
     },
     setPalette: (palette) => {

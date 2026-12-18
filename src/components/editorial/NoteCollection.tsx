@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { Search, StickyNote } from "lucide-react";
 import { useDashboardStore } from "@/Context/DashboardStore";
+import { cn } from "@/lib/utils";
 import type { NoteType } from "@/types/custom/notes";
 import { CollectionSkeleton } from "./CollectionSkeleton";
 import { CollectionToolbar } from "./CollectionToolbar";
@@ -71,14 +72,22 @@ export function NoteCollection({
     }
 
     return (
-        <section aria-label={heading} className="note-collection-section">
+        <section aria-label={heading}>
             {showToolbar && (
                 <CollectionToolbar
                     shownCount={notes.length}
                     totalCount={totalCount}
                 />
             )}
-            <div className={`note-collection note-collection--${layout}`} key={layout}>
+            <div
+                className={cn(
+                    "grid",
+                    layout === "grid"
+                        ? "grid-cols-[repeat(auto-fill,minmax(min(100%,282px),1fr))] gap-[15px] [&>article]:[animation:rise-in_280ms_ease-out_both] [&>article:nth-child(2)]:[animation-delay:35ms] [&>article:nth-child(3)]:[animation-delay:70ms] [&>article:nth-child(4)]:[animation-delay:105ms]"
+                        : "grid-cols-1 gap-[9px]",
+                )}
+                key={layout}
+            >
                 {notes.map((note) => (
                     <NoteCard key={note.id} note={note} layout={layout} />
                 ))}
