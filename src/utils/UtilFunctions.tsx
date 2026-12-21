@@ -47,6 +47,8 @@ export const INITIAL_JSON_HEADING: JSONContent = {
     ],
 };
 
+export const SKELETON_BASE_CLASS =
+    "block [background:linear-gradient(90deg,var(--surface-3)_20%,color-mix(in_srgb,var(--surface-3)_45%,var(--surface-2))_50%,var(--surface-3)_80%)] [background-size:200%_100%] animate-[shimmer_1.45s_linear_infinite]";
 export const INITIAL_EDITOR_DATA: EditorDataType = {
     id: "",
     action: "add",

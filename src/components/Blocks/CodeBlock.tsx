@@ -1,5 +1,5 @@
 import { EditIcon, Trash2Icon } from "lucide-react";
-import { type CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { oneDark } from "react-syntax-highlighter/dist/esm/styles/prism";
 import BlockActionButton from "../ui/BlockActionButton";
@@ -23,6 +23,7 @@ type CodeBlockProps = {
     onDelete: () => void;
     onCopy?: () => void;
     onDuplicate?: () => void;
+    rewriteAction?: ReactNode;
 };
 
 /** Maps common language display names → Prism language identifiers */
@@ -80,6 +81,7 @@ export default function CodeBlock({
     onDelete,
     onCopy,
     onDuplicate,
+    rewriteAction,
 }: CodeBlockProps) {
     const iconClassName =
         "max-w-5 group-hover/button:scale-110 transition-transform";
@@ -111,7 +113,7 @@ export default function CodeBlock({
             >
                 {/* Action buttons (Copy always; Edit / Delete owner-only) */}
                 <div
-                    className={`hidden border border-muted shadow-sm group-hover:flex max-md:group-data-[mobile-active=true]/add:flex absolute right-2 top-2 z-10 items-center w-fit rounded-md overflow-hidden`}
+                    className="pointer-events-none absolute right-2 top-2 z-10 flex w-fit items-center overflow-hidden rounded-md border border-muted opacity-0 shadow-sm group-hover:pointer-events-auto group-hover:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100 max-md:group-data-[mobile-active=true]/add:pointer-events-auto max-md:group-data-[mobile-active=true]/add:opacity-100"
                 >
                     <BlockCopyActions
                         onCopy={onCopy}
@@ -120,6 +122,7 @@ export default function CodeBlock({
                     />
                     {!readOnly && (
                         <>
+                            {rewriteAction}
                             <BlockActionButton
                                 icon={
                                     <EditIcon

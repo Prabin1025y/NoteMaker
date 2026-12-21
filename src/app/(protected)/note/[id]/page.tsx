@@ -23,15 +23,25 @@ import { toast } from "sonner";
 import AiBlockGenerator from "@/components/note/AiBlockGenerator";
 import { useQueryClient } from "@tanstack/react-query";
 import { ALL_DIVIDERS } from "@/utils/Dividers";
-import { makeInitialState } from "@/components/EditorModal/TableSection";
+import { makeInitialState } from "@/lib/table-content";
 import { useGetBlocksByNoteId } from "@/hooks/custom/useBlocks";
 import { useGetAllNotes, useGetNoteById } from "@/hooks/custom/useNotes";
 import { useIsBreakpoint } from "@/hooks/use-is-breakpoint";
+import { EditorialThemeSync } from "@/components/editorial/EditorialWorld";
+import { useEditorialThemeStore } from "@/components/editorial/theme-store";
 
 export default function NotePage() {
     const params = useParams();
     const router = useRouter();
     const noteId = params?.id as string;
+    const editorialPalette = useEditorialThemeStore((state) => state.palette);
+    const editorialMode = useEditorialThemeStore((state) => state.mode);
+    const editorialFontStyle = useEditorialThemeStore((state) => state.fontStyle);
+    const editorThemeScopeProps = {
+        "data-editorial-theme": editorialPalette,
+        "data-editorial-mode": editorialMode,
+        "data-editorial-font": editorialFontStyle,
+    } as const;
 
     const {
         activeEditor,
@@ -482,30 +492,36 @@ export default function NotePage() {
     const hasUnsaved = blocksToBeSynced.length > 0;
 
     return (
-        <div className="h-screen w-screen flex flex-col overflow-hidden bg-background">
-            <NoteChromeHeader
-                onHomeClick={handleHomeClick}
-                isLoading={isCurrentNoteLoading || isFetchingBlocks}
-                onSave={() => {
-                    void finishEditing().then((finished) => {
-                        if (!finished) return;
-                        pendingSaveRef.current = true;
-                        void handleSaveRef.current();
-                    });
-                }}
-                onExport={() => {
-                    void finishEditing().then((finished) => {
-                        if (finished) setIsExportOpen(true);
-                    });
-                }}
-                onPreview={handlePreview}
-                onNavigateNote={(id) => {
-                    void finishEditing().then((finished) => {
-                        if (finished) router.push(`/note/${id}`);
-                    });
-                }}
-                hasUnsaved={hasUnsaved}
-            />
+        <div
+            className="note-editor-world h-screen w-screen flex flex-col overflow-hidden bg-background"
+            {...editorThemeScopeProps}
+        >
+            <EditorialThemeSync />
+            <div className="note-editor-theme-scope contents" {...editorThemeScopeProps}>
+                <NoteChromeHeader
+                    onHomeClick={handleHomeClick}
+                    isLoading={isCurrentNoteLoading || isFetchingBlocks}
+                    onSave={() => {
+                        void finishEditing().then((finished) => {
+                            if (!finished) return;
+                            pendingSaveRef.current = true;
+                            void handleSaveRef.current();
+                        });
+                    }}
+                    onExport={() => {
+                        void finishEditing().then((finished) => {
+                            if (finished) setIsExportOpen(true);
+                        });
+                    }}
+                    onPreview={handlePreview}
+                    onNavigateNote={(id) => {
+                        void finishEditing().then((finished) => {
+                            if (finished) router.push(`/note/${id}`);
+                        });
+                    }}
+                    hasUnsaved={hasUnsaved}
+                />
+            </div>
 
             <div
                 ref={sidebarLayoutRef}
@@ -516,38 +532,46 @@ export default function NotePage() {
                         ref={setEditorToolbarTarget}
                         role="region"
                         aria-label="Block editor toolbar"
-                        className="peer absolute inset-x-0 top-0 z-40 border-b border-muted bg-card empty:hidden"
+                        className="note-editor-canvas note-editor-toolbar-target peer absolute inset-x-0 top-0 z-40 border-b border-muted bg-card empty:hidden"
                     />
                 )}
                 {!isPreviewMode && !isReadOnly && (
-                    <LeftAside
-                        openBlockEditor={openBlockEditor}
-                        isExpanded={
-                            isMobileSidebarLayout
-                                ? mobileSidebar === "left"
-                                : isLeftExpanded
-                        }
-                        onExpandedChange={(expanded) => {
-                            if (isMobileSidebarLayout) {
-                                setMobileSidebar(expanded ? "left" : null);
-                            } else {
-                                setIsLeftExpanded(expanded);
+                    <div className="note-editor-theme-scope contents" {...editorThemeScopeProps}>
+                        <LeftAside
+                            openBlockEditor={openBlockEditor}
+                            isExpanded={
+                                isMobileSidebarLayout
+                                    ? mobileSidebar === "left"
+                                    : isLeftExpanded
                             }
-                        }}
-                    />
+                            onExpandedChange={(expanded) => {
+                                if (isMobileSidebarLayout) {
+                                    setMobileSidebar(expanded ? "left" : null);
+                                } else {
+                                    setIsLeftExpanded(expanded);
+                                }
+                            }}
+                        />
+                    </div>
                 )}
-                {isFetchingBlocks || isCurrentNoteLoading ? (
-                    <MainPageSkeleton />
-                ) : (
-                    <MainPage
-                        noteRef={noteRef}
-                        openBlockEditor={openBlockEditor}
-                        editingBlock={activeEditor?.data ?? null}
-                        editorContentRef={setEditorContentTarget}
-                    />
-                )}
+                <div className="note-editor-canvas contents">
+                    {isFetchingBlocks || isCurrentNoteLoading ? (
+                        <MainPageSkeleton />
+                    ) : (
+                        <MainPage
+                            noteRef={noteRef}
+                            openBlockEditor={openBlockEditor}
+                            editingBlock={activeEditor?.data ?? null}
+                            editorContentRef={setEditorContentTarget}
+                        />
+                    )}
+                </div>
                 {!isPreviewMode && (
-                    <div className={activeEditor ? "invisible contents" : "contents"} inert={!!activeEditor}>
+                    <div
+                        className={`note-editor-theme-scope contents ${activeEditor ? "invisible" : ""}`}
+                        inert={!!activeEditor}
+                        {...editorThemeScopeProps}
+                    >
                         <RightAside
                             isExpanded={
                                 isMobileSidebarLayout
@@ -565,7 +589,7 @@ export default function NotePage() {
                     </div>
                 )}
                 {activeEditor && !isPreviewMode && (
-                    <div ref={setEditorSettingsTarget} className="absolute inset-y-0 right-0 z-30 peer-[:not(:empty)]:top-[calc(--spacing(11)+1px)]" />
+                    <div ref={setEditorSettingsTarget} className="note-editor-canvas absolute inset-y-0 right-0 z-30 peer-[:not(:empty)]:top-[calc(--spacing(11)+1px)]" />
                 )}
             </div>
 
@@ -589,7 +613,7 @@ export default function NotePage() {
                 onExport={(options) => void handleExport(options)}
             />
 
-            <AiBlockGenerator />
+            <AiBlockGenerator key={noteId} noteId={noteId} />
         </div>
     );
 }

@@ -48,7 +48,7 @@
   // Selection styles
   &:not(.readonly):not(.ProseMirror-hideselection) {
     ::selection {
-      background-color: var(--secondary);
+      background-color: var(--tt-selection-color);
     }
 
     .selection::selection {

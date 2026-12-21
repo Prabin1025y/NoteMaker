@@ -5,8 +5,6 @@ import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import QueryProvider from "@/Providers/QueryProvider";
-import ThemeProvider from "@/Providers/ThemeProvider";
-import { CustomThemeProvider } from "@/Providers/CustomThemeProvider";
 import {
     IS_PREVIEW,
     PRIVATE_ROBOTS,
@@ -15,6 +13,8 @@ import {
     SITE_URL,
     SOCIAL_IMAGE,
 } from "@/lib/seo";
+
+const editorialThemeScript = `(function(){try{var s=JSON.parse(localStorage.getItem("eton-note-editorial-theme-v1")||"null")||{};var p=["ivory","sage","tomato","lavender"].indexOf(s.palette)>-1?s.palette:"ivory";var m=s.mode==="dark"?"dark":"light";var f=s.fontStyle==="readable"?"readable":"stylized";var r=document.documentElement;r.dataset.editorialTheme=p;r.dataset.editorialMode=m;r.dataset.editorialFont=f;r.classList.toggle("dark",m==="dark");r.style.colorScheme=m;}catch(e){var r=document.documentElement;r.dataset.editorialTheme="ivory";r.dataset.editorialMode="light";r.dataset.editorialFont="stylized";r.classList.remove("dark");}})();`;
 
 export const metadata: Metadata = {
     metadataBase: new URL(SITE_URL),
@@ -57,27 +57,24 @@ export default function RootLayout({
             suppressHydrationWarning
             className="h-full antialiased overflow-x-hidden"
         >
-            <body className="min-h-full flex flex-col overflow-y-auto">
-                <CustomThemeProvider>
-                    <ThemeProvider>
-                        <SessionProvider>
-                            <QueryProvider>
-                                <TooltipProvider>{children}</TooltipProvider>
-                                <ReactQueryDevtools initialIsOpen={false} />
-                            </QueryProvider>
-                            <Toaster
-                                richColors
-                                id="normal"
-                                position="top-right"
-                            />
-                            <Toaster
-                                richColors
-                                id="promise"
-                                position="bottom-right"
-                            />
-                        </SessionProvider>
-                    </ThemeProvider>
-                </CustomThemeProvider>
+            <body className="min-h-full flex flex-col overflow-y-auto bg-[var(--bg,#f2ecdf)] text-[var(--ink,#23211d)]">
+                <script dangerouslySetInnerHTML={{ __html: editorialThemeScript }} />
+                <SessionProvider>
+                    <QueryProvider>
+                        <TooltipProvider>{children}</TooltipProvider>
+                        <ReactQueryDevtools initialIsOpen={false} />
+                    </QueryProvider>
+                    <Toaster
+                        richColors
+                        id="normal"
+                        position="top-right"
+                    />
+                    <Toaster
+                        richColors
+                        id="promise"
+                        position="bottom-right"
+                    />
+                </SessionProvider>
             </body>
         </html>
     );

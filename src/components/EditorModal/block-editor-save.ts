@@ -9,6 +9,7 @@ import {
 } from "@/validation/editorData";
 import { ALL_DIVIDERS } from "@/utils/Dividers";
 import { getBlockTypeConfig } from "./block-editor-config";
+import { normalizeMathContent, stripMathDelimiters } from "@/lib/math-content";
 
 export const isBlockEditorUnchanged = (
     original: EditorDataType,
@@ -21,6 +22,8 @@ export const isBlockEditorUnchanged = (
     !state.file &&
     (original.type === "image"
         ? original.url === state.url
+        : original.type === "formula" && typeof state.content === "string"
+        ? stripMathDelimiters(original.content) === stripMathDelimiters(state.content)
         : isEqual(original.content, state.content)) &&
     (original.type !== "code" || original.language === state.language);
 
@@ -118,7 +121,7 @@ export async function prepareBlockEditorData(
         }
         case "block":
         case "heading": {
-            const content = JSONContentSchema.parse(state.content);
+            const content = normalizeMathContent(JSONContentSchema.parse(state.content));
             return {
                 ...base,
                 type: state.currentType,
@@ -143,6 +146,6 @@ export async function prepareBlockEditorData(
             if (typeof state.content !== "string") throw new Error("Invalid block content");
             return state.currentType === "code"
                 ? { ...base, type: "code", content: state.content, language: state.language }
-                : { ...base, type: "formula", content: state.content };
+                : { ...base, type: "formula", content: stripMathDelimiters(state.content) };
     }
 }

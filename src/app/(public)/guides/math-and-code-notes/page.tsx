@@ -1,7 +1,6 @@
 import PublicDocument, { type DocumentSection } from "@/components/public/PublicDocument";
 import { GUIDES } from "@/lib/guides";
 import { publicMetadata } from "@/lib/seo";
-import styles from "@/components/public/public.module.css";
 
 const guide = GUIDES.mathAndCode;
 export const metadata = publicMetadata({ ...guide, article: true });
@@ -28,7 +27,12 @@ const sections: DocumentSection[] = [
         content: <>
             <p>Suppose the net force is 20 N and the mass is 4 kg. Write the known values, the relationship, and the substitution: 20 N ÷ 4 kg = 5 m/s². Then explain what the result means—the object accelerates at 5 m/s² in the direction of the net force.</p>
             <p>A small table can keep symbols, meanings, and units together:</p>
-            <div className={styles.tableWrap} role="region" aria-label="Example physics symbol table" tabIndex={0}>
+            <div
+                className="mt-[22px] max-w-full overflow-x-auto rounded-2xl border border-[var(--line)] bg-[var(--surface-2)] [scrollbar-width:thin] focus-visible:[outline:2px_solid_var(--focus)] focus-visible:[outline-offset:4px] [&_table]:w-full [&_table]:min-w-[600px] [&_table]:border-collapse [&_table]:text-[0.82rem] [&_caption]:border-b [&_caption]:border-[var(--line)] [&_caption]:px-[18px] [&_caption]:py-[15px] [&_caption]:text-left [&_caption]:font-extrabold [&_caption]:text-[var(--ink)] [&_th]:border-t [&_th]:border-[var(--line)] [&_th]:bg-[var(--surface)] [&_th]:px-4 [&_th]:py-[13px] [&_th]:text-left [&_th]:align-top [&_th]:font-extrabold [&_th]:text-[var(--ink)] [&_td]:border-t [&_td]:border-[var(--line)] [&_td]:px-4 [&_td]:py-[13px] [&_td]:align-top [&_td]:text-[var(--ink-soft)]"
+                role="region"
+                aria-label="Example physics symbol table"
+                tabIndex={0}
+            >
                 <table>
                     <caption>Symbols in the example</caption>
                     <thead><tr><th scope="col">Symbol</th><th scope="col">Meaning</th><th scope="col">SI unit</th></tr></thead>
@@ -39,7 +43,7 @@ const sections: DocumentSection[] = [
                     </tbody>
                 </table>
             </div>
-            <p className={styles.tableHint}>Scroll the example table sideways if it does not fit your screen.</p>
+            <p className="mt-3 text-[0.78rem] leading-[1.6] text-[var(--muted)]">Scroll the example table sideways if it does not fit your screen.</p>
         </>,
     },
     {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import {
     EditorContent,
@@ -9,18 +9,10 @@ import {
     useEditor,
 } from "@tiptap/react";
 import "katex/dist/katex.min.css";
-
-// --- Tiptap Core Extensions ---
-import { StarterKit } from "@tiptap/starter-kit";
-import { TaskItem, TaskList } from "@tiptap/extension-list";
-import { TextAlign } from "@tiptap/extension-text-align";
-import { Typography } from "@tiptap/extension-typography";
-import { Highlight } from "@tiptap/extension-highlight";
-import { Subscript } from "@tiptap/extension-subscript";
-import { Superscript } from "@tiptap/extension-superscript";
-import { Selection } from "@tiptap/extensions";
-import Image from "@tiptap/extension-image";
-import Mathematics from "@tiptap/extension-mathematics";
+import { NodeSelection } from "@tiptap/pm/state";
+import { createEditorExtensions, type MathEditTarget } from "@/lib/editor-extensions";
+import { normalizeMathContent } from "@/lib/math-content";
+import MathEditorDialog from "@/components/tiptap/MathEditorDialog";
 
 // --- UI Primitives ---
 import { Button } from "@/components/tiptap/tiptap-ui-primitive/button";
@@ -32,7 +24,6 @@ import {
 } from "@/components/tiptap/tiptap-ui-primitive/toolbar";
 
 // --- Tiptap Node ---
-import { HorizontalRule } from "@/components/tiptap/tiptap-node/horizontal-rule-node/horizontal-rule-node-extension";
 import "@/components/tiptap/tiptap-node/blockquote-node/blockquote-node.scss";
 import "@/components/tiptap/tiptap-node/code-block-node/code-block-node.scss";
 import "@/components/tiptap/tiptap-node/horizontal-rule-node/horizontal-rule-node.scss";
@@ -40,6 +31,8 @@ import "@/components/tiptap/tiptap-node/list-node/list-node.scss";
 import "@/components/tiptap/tiptap-node/image-node/image-node.scss";
 import "@/components/tiptap/tiptap-node/heading-node/heading-node.scss";
 import "@/components/tiptap/tiptap-node/paragraph-node/paragraph-node.scss";
+import "@/components/tiptap/tiptap-node/table-node/table-node.scss";
+import "@/components/tiptap/tiptap-node/math-node/math-node.scss";
 
 // --- Tiptap UI ---
 import { HeadingDropdownMenu } from "@/components/tiptap/tiptap-ui/heading-dropdown-menu";
@@ -59,6 +52,8 @@ import {
 import { MarkButton } from "@/components/tiptap/tiptap-ui/mark-button";
 import { TextAlignButton } from "@/components/tiptap/tiptap-ui/text-align-button";
 import { UndoRedoButton } from "@/components/tiptap/tiptap-ui/undo-redo-button";
+import { TextColorPopover } from "@/components/tiptap/tiptap-ui/text-color-popover";
+import { TableMenu } from "@/components/tiptap/tiptap-ui/table-menu";
 
 // --- Icons ---
 import { ArrowLeftIcon } from "@/components/tiptap/tiptap-icons/arrow-left-icon";
@@ -77,56 +72,36 @@ import { useCursorVisibility } from "@/hooks/use-cursor-visibility";
 
 // --- Styles ---
 import "@/components/tiptap/tiptap-templates/simple/simple-editor.scss";
-import { EditorShortcuts } from "../../tiptap-extension/CustomShhortcuts";
 import { ImageUploadNode } from "@/components/tiptap-node/image-upload-node";
 import { handleImageUpload, MAX_FILE_SIZE } from "@/lib/tiptap-utils";
 import { ImageUploadButton } from "../../tiptap-ui/image-upload-button";
 import { INITIAL_JSON_EDITOR } from "@/utils/UtilFunctions";
 
-export const tiptap_extensions_list = [
-    StarterKit.configure({
-        horizontalRule: false,
-        link: {
-            openOnClick: false,
-            enableClickSelection: true,
-        },
-    }),
-    Mathematics.configure({
-        // You can pass any custom KaTeX options here
-        katexOptions: {
-            macros: { "\\R": "\\mathbb{R}" },
-        },
-    }),
-    HorizontalRule,
-    TextAlign.configure({ types: ["heading", "paragraph"] }),
-    TaskList,
-    TaskItem.configure({ nested: true }),
-    Highlight.configure({ multicolor: true }),
-    Typography,
-    Superscript,
-    Subscript,
-    Selection,
-    EditorShortcuts,
-    // ImageUploadNode.configure({
-    //     accept: "image/*",
-    //     maxSize: MAX_FILE_SIZE,
-    //     limit: 3,
-    //     upload: handleImageUpload,
-    //     onError: (error) => console.error("Upload failed:", error),
-    // }),
-    // CustomHardBreak,
-    // CustomMathDelimiters,
-];
-
 const MainToolbarContent = ({
     onHighlighterClick,
     onLinkClick,
     isMobile,
+    tableOnly,
 }: {
     onHighlighterClick: () => void;
     onLinkClick: () => void;
     isMobile: boolean;
+    tableOnly: boolean;
 }) => {
+    if (tableOnly) return <>
+        <ToolbarGroup><UndoRedoButton action="undo" /><UndoRedoButton action="redo" /></ToolbarGroup>
+        <ToolbarSeparator />
+        <ToolbarGroup><TableMenu tableOnly /></ToolbarGroup>
+        <ToolbarSeparator />
+        <ToolbarGroup>
+            <MarkButton type="bold" /><MarkButton type="italic" /><MarkButton type="underline" />
+            <TextColorPopover /><ColorHighlightPopover /><LinkPopover />
+        </ToolbarGroup>
+        <ToolbarSeparator />
+        <ToolbarGroup><MarkButton type="superscript" /><MarkButton type="subscript" /></ToolbarGroup>
+        <ToolbarSeparator />
+        <ToolbarGroup><TextAlignButton align="left" /><TextAlignButton align="center" /><TextAlignButton align="right" /></ToolbarGroup>
+    </>;
     return (
         <>
             <Spacer />
@@ -159,6 +134,7 @@ const MainToolbarContent = ({
                 <MarkButton type="strike" />
                 <MarkButton type="code" />
                 <MarkButton type="underline" />
+                <TextColorPopover />
                 {!isMobile ? (
                     <ColorHighlightPopover />
                 ) : (
@@ -171,6 +147,7 @@ const MainToolbarContent = ({
                 )}
             </ToolbarGroup>
             <ToolbarGroup>
+                <TableMenu />
                 <ImageUploadButton text="Add" />
             </ToolbarGroup>
 
@@ -241,12 +218,14 @@ export function SimpleEditor({
     initialContent = INITIAL_JSON_EDITOR,
     inline = false,
     toolbarTarget,
+    tableOnly = false,
 }: {
     className?: string;
     onChange?: (content: JSONContent) => void;
     initialContent: JSONContent;
     inline?: boolean;
     toolbarTarget?: HTMLDivElement | null;
+    tableOnly?: boolean;
 }) {
     const isMobile = useIsBreakpoint();
     const { height } = useWindowSize();
@@ -256,73 +235,51 @@ export function SimpleEditor({
     const [previousMobile, setPreviousMobile] = useState(isMobile);
     const [toolbarElement, setToolbarElement] = useState<HTMLDivElement | null>(null);
     const [toolbarHeight, setToolbarHeight] = useState(0);
+    const [mathTarget, setMathTarget] = useState<MathEditTarget | null>(null);
+    const extensions = useMemo(() => [
+        ...createEditorExtensions({ editable: true, tableOnly, onMathClick: setMathTarget }),
+        ...(!tableOnly ? [ImageUploadNode.configure({
+            accept: "image/*",
+            maxSize: MAX_FILE_SIZE,
+            limit: 3,
+            upload: handleImageUpload,
+            onError: (error) => console.error("Upload failed:", error),
+        })] : []),
+    ], [tableOnly]);
     if (previousMobile !== isMobile) {
         setPreviousMobile(isMobile);
         if (!isMobile) setMobileView("main");
     }
 
     const editor = useEditor({
-        immediatelyRender: true,
+        immediatelyRender: false,
         autofocus: true,
         editorProps: {
             attributes: {
                 autocomplete: "off",
                 autocorrect: "off",
                 autocapitalize: "off",
-                "aria-label": "Main content area, start typing to enter text.",
+                "aria-label": tableOnly ? "Table content" : "Main content area, start typing to enter text.",
                 class: "simple-editor",
+            },
+            handleKeyDown: (view, event) => {
+                const selection = view.state.selection;
+                if (event.key === "Enter" && selection instanceof NodeSelection &&
+                    (selection.node.type.name === "inlineMath" || selection.node.type.name === "blockMath")) {
+                    setMathTarget({ type: selection.node.type.name, pos: selection.from, latex: String(selection.node.attrs.latex) });
+                    return true;
+                }
+                return false;
             },
         },
         onUpdate: ({ editor }) => onChange(editor.getJSON()),
-        extensions: [
-            StarterKit.configure({
-                horizontalRule: false,
-                link: {
-                    openOnClick: false,
-                    enableClickSelection: true,
-                },
-            }),
-            Mathematics.configure({
-                // You can pass any custom KaTeX options here
-                katexOptions: {
-                    macros: { "\\R": "\\mathbb{R}" },
-                },
-            }),
-            HorizontalRule,
-            TextAlign.configure({ types: ["heading", "paragraph"] }),
-            TaskList,
-            TaskItem.configure({ nested: true }),
-            Highlight.configure({ multicolor: true }),
-            Typography,
-            Superscript,
-            Subscript,
-            Selection,
-            EditorShortcuts,
-            ImageUploadNode.configure({
-                accept: "image/*",
-                maxSize: MAX_FILE_SIZE,
-                limit: 3,
-                upload: handleImageUpload,
-                onError: (error) => console.error("Upload failed:", error),
-            }),
-            Image.configure({
-                resize: {
-                    enabled: true,
-                    directions: ["top", "bottom", "left", "right"], // can be any direction or diagonal combination
-                    minWidth: 50,
-                    minHeight: 50,
-                    alwaysPreserveAspectRatio: true,
-                },
-            }),
-            // CustomHardBreak,
-            // CustomMathDelimiters,
-        ],
-        content: initialContent,
+        extensions,
+        content: normalizeMathContent(initialContent),
     });
 
     const rect = useCursorVisibility({
         editor,
-        overlayHeight: inline ? 0 : toolbarHeight,
+        overlayHeight: inline || tableOnly ? 0 : toolbarHeight,
     });
 
     useEffect(() => {
@@ -337,8 +294,8 @@ export function SimpleEditor({
     const toolbar = (
         <Toolbar
                     ref={setToolbarElement}
-                    aria-label="Text formatting"
-                    className={inline ? "tiptap-toolbar-external" : undefined}
+                    aria-label={tableOnly ? "Table editing" : "Text formatting"}
+                    className={`${inline ? "tiptap-toolbar-external" : ""} ${tableOnly ? "tiptap-toolbar-table" : ""}`}
                     onKeyDown={(event) => {
                         if (event.key === "Escape" && mobileView !== "main") {
                             event.preventDefault();
@@ -346,7 +303,7 @@ export function SimpleEditor({
                         }
                     }}
                     style={{
-                        ...(isMobile && !inline
+                        ...(isMobile && !inline && !tableOnly
                             ? {
                                   bottom: `calc(100% - ${height - rect.y}px)`,
                               }
@@ -360,6 +317,7 @@ export function SimpleEditor({
                             }
                             onLinkClick={() => setMobileView("link")}
                             isMobile={isMobile}
+                            tableOnly={tableOnly}
                         />
                     ) : (
                         <MobileToolbarContent
@@ -375,7 +333,7 @@ export function SimpleEditor({
     );
 
     return (
-        <div className={`simple-editor-wrapper ${inline ? "simple-editor-inline" : ""} ${className}`}>
+        <div className={`simple-editor-wrapper ${inline ? "simple-editor-inline" : ""} ${tableOnly ? "simple-editor-table" : ""} ${className}`}>
             <EditorContext.Provider value={{ editor }}>
                 {toolbarTarget === undefined
                     ? toolbar
@@ -387,6 +345,21 @@ export function SimpleEditor({
                     role="presentation"
                     className="simple-editor-content mx-0! min-w-full"
                 />
+                {mathTarget && editor && <MathEditorDialog
+                    key={`${mathTarget.type}:${mathTarget.pos}`}
+                    latex={mathTarget.latex}
+                    display={mathTarget.type === "blockMath"}
+                    onClose={() => setMathTarget(null)}
+                    onRestoreFocus={() => editor.commands.focus()}
+                    onSave={(latex) => {
+                        if (editor.state.doc.nodeAt(mathTarget.pos)?.type.name === mathTarget.type) {
+                            const chain = editor.chain().focus();
+                            if (mathTarget.type === "inlineMath") chain.updateInlineMath({ latex, pos: mathTarget.pos }).run();
+                            else chain.updateBlockMath({ latex, pos: mathTarget.pos }).run();
+                        }
+                        setMathTarget(null);
+                    }}
+                />}
             </EditorContext.Provider>
         </div>
     );

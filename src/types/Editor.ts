@@ -2,7 +2,7 @@ import { JSONContent } from "@tiptap/core";
 import { CanvasEditorContentType } from "./CanvasEditor";
 import { MonacoLanguage } from "@/utils/UtilFunctions";
 import { ALL_DIVIDERS } from "@/utils/Dividers";
-import { TableState } from "@/components/EditorModal/TableSection";
+import type { TableState } from "@/lib/table-content";
 import { PreviewFile } from "@/components/ImageUploader";
 import { ModifiedCanvasEditorContentType } from "@/validation/editorData";
 

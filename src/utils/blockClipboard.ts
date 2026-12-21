@@ -1,4 +1,5 @@
 import type { BlockType } from "@/types/dataSotoreTypes";
+import { stripMathDelimiters } from "@/lib/math-content";
 
 const escapeHtml = (value: string) =>
     value.replace(/[&<>"']/g, (character) => {
@@ -60,6 +61,30 @@ const getInlineTableHtml = (table: HTMLTableElement): string => {
     return copy.outerHTML;
 };
 
+// KaTeX includes both accessible MathML and visual text. Copy the source once,
+// so plain-text paste can render the expression again instead of duplicating it.
+const getPlainText = (element: HTMLElement): string => {
+    if (!element.querySelector('[data-type="inline-math"], [data-type="block-math"]')) return element.innerText;
+    const text = (node: Node): string => {
+        if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? "";
+        if (!(node instanceof HTMLElement)) return "";
+        const mathType = node.getAttribute("data-type");
+        if (mathType === "inline-math" || mathType === "block-math") {
+            const delimiter = mathType === "block-math" ? "$$" : "$";
+            return `${delimiter}${stripMathDelimiters(node.getAttribute("data-latex") ?? "")}${delimiter}${mathType === "block-math" ? "\n\n" : ""}`;
+        }
+        if (node.tagName === "BR") return "\n";
+        const content = Array.from(node.childNodes, text).join("");
+        if (node.matches("p, h1, h2, h3, h4, h5, h6, pre, blockquote, li")) {
+            return `${content.replace(/\n+$/, "")}\n\n`;
+        }
+        return content;
+    };
+    return text(element).trim();
+};
+
+const tsvCell = (value: string) => /[\t\r\n"]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
+
 const writeClipboard = async (
     formats: Record<string, Blob>,
 ): Promise<void> => {
@@ -116,8 +141,7 @@ export async function copyBlockToClipboard(
             const text = Array.from(table.rows)
                 .map((row) =>
                     Array.from(row.cells)
-                        .slice(1)
-                        .map((cell) => cell.innerText.trim())
+                        .map((cell) => tsvCell(getPlainText(cell).trim()))
                         .join("\t"),
                 )
                 .join("\n");
@@ -139,7 +163,7 @@ export async function copyBlockToClipboard(
                 "text/html": new Blob([content.innerHTML], {
                     type: "text/html",
                 }),
-                "text/plain": new Blob([content.innerText], {
+                "text/plain": new Blob([getPlainText(content)], {
                     type: "text/plain",
                 }),
             });
@@ -155,12 +179,15 @@ export async function copyBlockToClipboard(
             });
             return;
         }
-        case "formula":
+        case "formula": {
+            const latex = stripMathDelimiters(block.content);
             await writeClipboard({
-                "text/plain": new Blob([block.content], {
+                "text/html": new Blob([`<div data-type="block-math" data-latex="${escapeHtml(latex)}"></div>`], { type: "text/html" }),
+                "text/plain": new Blob([`$$${latex}$$`], {
                     type: "text/plain",
                 }),
             });
             return;
+        }
     }
 }

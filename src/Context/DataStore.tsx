@@ -17,6 +17,9 @@ import {
 } from "@/utils/UtilFunctions";
 import { queryClient } from "@/lib/query-client";
 import { notesKeys } from "@/hooks/custom/useNotes";
+import { normalizeMathContent, stripMathDelimiters } from "@/lib/math-content";
+import { toTableDocument } from "@/lib/table-content";
+import { JSONContentSchema, TableStateSchema } from "@/validation/editorData";
 
 const BLOCK_SYNC_COMPARE_KEYS = [
     "order",
@@ -32,6 +35,10 @@ export type CopiedBlockType = Pick<
     BlockType,
     "type" | "content" | "title" | "language" | "designId" | "colorOptionId"
 >;
+
+type NoteAiDialog =
+    | { type: "generate" }
+    | { type: "regenerate-block"; publicId: string };
 
 const getBlockSyncDiffData = (
     previousBlock: BlockType,
@@ -67,13 +74,33 @@ const getStoredContent = (editorData: EditorDataType): string => {
             return editorData.url;
         case "block":
         case "heading":
-        case "canvas":
+            return JSON.stringify(normalizeMathContent(editorData.content));
         case "table":
+            return JSON.stringify(toTableDocument(editorData.content));
+        case "canvas":
             return JSON.stringify(editorData.content);
+        case "formula":
+            return stripMathDelimiters(editorData.content);
         case "code":
         case "divider":
-        case "formula":
             return editorData.content;
+    }
+};
+
+const normalizeCopiedContent = (block: CopiedBlockType): string => {
+    if (block.type === "formula") return stripMathDelimiters(block.content);
+    if (block.type !== "block" && block.type !== "heading" && block.type !== "table") return block.content;
+    try {
+        const value: unknown = JSON.parse(block.content);
+        if (block.type === "table") {
+            const result = TableStateSchema.safeParse(value);
+            return result.success ? JSON.stringify(result.data) : block.content;
+        }
+        const result = JSONContentSchema.safeParse(value);
+        return result.success ? JSON.stringify(normalizeMathContent(result.data)) : block.content;
+    } catch {
+        // Keep unfamiliar clipboard data intact rather than discarding it.
+        return block.content;
     }
 };
 
@@ -135,7 +162,7 @@ type Store = {
     isExporting: boolean;
     isPreviewMode: boolean;
     doSaveImmediately: boolean;
-    isAiOpen: boolean;
+    aiDialog: NoteAiDialog | null;
     isGenerating: boolean;
     isEditorOpen: boolean;
     currentNote: NoteType | null;
@@ -152,7 +179,7 @@ type Store = {
     setIsExporting: (value: boolean) => void;
     setIsPreviewMode: (value: boolean) => void;
     setDoSaveImmediately: (value: boolean) => void;
-    setIsAiOpen: (value: boolean) => void;
+    setAiDialog: (dialog: NoteAiDialog | null) => void;
     setIsGenerating: (value: boolean) => void;
     setIsEditorOpen: (value: boolean) => void;
 
@@ -165,6 +192,7 @@ type Store = {
     initializeSyncedBlocks: () => void;
 
     addSaveBlock: (editorData: EditorDataType) => void;
+    replaceBlockContent: (source: BlockType, content: string) => boolean;
     addCopiedBlock: (
         content: CopiedBlockType,
         order: number | "auto",
@@ -200,7 +228,7 @@ export const useNoteStore = create<Store>()(
         isSyncing: false,
         isExporting: false,
         isPreviewMode: false,
-        isAiOpen: false,
+        aiDialog: null,
         isGenerating: false,
         isEditorOpen: false,
         doSaveImmediately: false,
@@ -211,7 +239,7 @@ export const useNoteStore = create<Store>()(
         setIsExporting: (value) => set({ isExporting: value }),
         setIsPreviewMode: (value) => set({ isPreviewMode: value }),
         setDoSaveImmediately: (value) => set({ doSaveImmediately: value }),
-        setIsAiOpen: (value) => set({ isAiOpen: value }),
+        setAiDialog: (dialog) => set({ aiDialog: dialog }),
         setIsGenerating: (value) => set({ isGenerating: value }),
         setIsEditorOpen: (value) => set({ isEditorOpen: value }),
         setEditorDataState: (data) => set({ editorDataState: data }),
@@ -427,6 +455,42 @@ export const useNoteStore = create<Store>()(
             }
         },
 
+        replaceBlockContent: (source, content) => {
+            const { blocks, currentNote, isReadOnly, isEditorOpen, editorDataState } = get();
+            if (isReadOnly || currentNote?.id !== source.noteId) return false;
+
+            // The public ID stays the same when saving assigns a database ID.
+            const current = blocks.find(
+                (block) => block.publicId === source.publicId,
+            );
+            if (!current) return false;
+
+            if (
+                isEditorOpen &&
+                editorDataState.action === "save" &&
+                (editorDataState.id === current.id || editorDataState.id === source.id)
+            ) {
+                return false;
+            }
+
+            const changes = getBlockSyncDiffData(source, current);
+            if (Object.keys(changes).some((key) => key !== "order")) return false;
+            if (current.content === content) return true;
+
+            get().snapshotHistory();
+            set({
+                blocks: blocks.map((block) =>
+                    block === current ? { ...block, content } : block,
+                ),
+            });
+            get().pushToBlocksToBeSynced({
+                id: current.id,
+                action: "edit",
+                data: { content },
+            });
+            return true;
+        },
+
         addCopiedBlock: (content, requestedOrder) => {
             if (get().isReadOnly) return;
             const currentNote = get().currentNote;
@@ -440,6 +504,7 @@ export const useNoteStore = create<Store>()(
                     : requestedOrder;
             const copiedBlock: BlockType = {
                 ...content,
+                content: normalizeCopiedContent(content),
                 id: publicId,
                 publicId,
                 order,

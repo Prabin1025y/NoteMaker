@@ -1,7 +1,6 @@
 import PublicDocument, { type DocumentSection } from "@/components/public/PublicDocument";
 import { LEGAL_DETAILS } from "@/lib/legal";
 import { publicMetadata } from "@/lib/seo";
-import styles from "@/components/public/public.module.css";
 
 const description = "The authentication cookies and local theme storage used by Eton Note, their purposes and lifetimes, and how to control browser storage.";
 export const metadata = publicMetadata({
@@ -29,7 +28,12 @@ const sections: DocumentSection[] = [
         id: "authentication", title: "Authentication cookies",
         content: <>
             <p>The names below describe the current Auth.js defaults. Google’s sign-in flow may use only the security cookies relevant to that request.</p>
-            <div className={styles.tableWrap} role="region" aria-label="Authentication cookie reference" tabIndex={0}>
+            <div
+                className="mt-[22px] max-w-full overflow-x-auto rounded-2xl border border-[var(--line)] bg-[var(--surface-2)] [scrollbar-width:thin] focus-visible:[outline:2px_solid_var(--focus)] focus-visible:[outline-offset:4px] [&_table]:w-full [&_table]:min-w-[600px] [&_table]:border-collapse [&_table]:text-[0.82rem] [&_caption]:border-b [&_caption]:border-[var(--line)] [&_caption]:px-[18px] [&_caption]:py-[15px] [&_caption]:text-left [&_caption]:font-extrabold [&_caption]:text-[var(--ink)] [&_th]:border-t [&_th]:border-[var(--line)] [&_th]:bg-[var(--surface)] [&_th]:px-4 [&_th]:py-[13px] [&_th]:text-left [&_th]:align-top [&_th]:font-extrabold [&_th]:text-[var(--ink)] [&_td]:border-t [&_td]:border-[var(--line)] [&_td]:px-4 [&_td]:py-[13px] [&_td]:align-top [&_td]:text-[var(--ink-soft)]"
+                role="region"
+                aria-label="Authentication cookie reference"
+                tabIndex={0}
+            >
                 <table>
                     <caption>Auth.js cookies used for sign-in and sessions</caption>
                     <thead><tr><th scope="col">Base cookie name</th><th scope="col">Purpose</th><th scope="col">Lifetime</th></tr></thead>
@@ -38,7 +42,7 @@ const sections: DocumentSection[] = [
                     ))}</tbody>
                 </table>
             </div>
-            <p className={styles.tableHint}>On a narrow screen, scroll the table sideways to read every column.</p>
+            <p className="mt-3 text-[0.78rem] leading-[1.6] text-[var(--muted)]">On a narrow screen, scroll the table sideways to read every column.</p>
             <p>On HTTPS deployments, names normally have the <code>__Secure-</code> prefix; the CSRF cookie normally uses <code>__Host-</code>. Local HTTP development can use unprefixed names. Authentication cookies use HttpOnly and SameSite protections, with Secure enabled on HTTPS.</p>
             <p>A browser-session cookie has no explicit persistent expiry. Browser session-restore settings can preserve it across restarts. Signing out removes the authenticated session but may leave other short-lived flow or browser preference values.</p>
         </>,

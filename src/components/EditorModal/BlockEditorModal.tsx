@@ -41,7 +41,7 @@ const BlockEditorModal = ({ onSave }: BlockEditorModalProps) => {
 
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
-            if (event.ctrlKey && event.shiftKey && event.key === "Enter") {
+            if (!event.defaultPrevented && !event.isComposing && event.ctrlKey && event.shiftKey && event.key === "Enter") {
                 event.preventDefault();
                 void handleSave();
             }
@@ -61,7 +61,7 @@ const BlockEditorModal = ({ onSave }: BlockEditorModalProps) => {
 
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
-            if (e.key === "Escape") setIsEditorOpen(false);
+            if (e.key === "Escape" && !e.defaultPrevented) setIsEditorOpen(false);
         };
         window.addEventListener("keydown", onKey);
         // const id = window.setTimeout(() => panelRef.current?.focus(), 30);

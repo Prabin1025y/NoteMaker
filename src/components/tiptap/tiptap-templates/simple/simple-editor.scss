@@ -112,3 +112,30 @@ body,
     flex: 0 0 auto;
   }
 }
+
+.simple-editor-wrapper.simple-editor-table {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+
+  .simple-editor-content {
+    max-width: none;
+    height: auto;
+  }
+
+  .simple-editor-content .tiptap.ProseMirror.simple-editor {
+    height: auto !important;
+    min-height: 0;
+    padding: 0;
+    background: transparent;
+  }
+}
+
+.tiptap-toolbar[data-variant="fixed"].tiptap-toolbar-table:not(.tiptap-toolbar-external) {
+  position: static;
+  height: auto;
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin-bottom: 0.5rem;
+}

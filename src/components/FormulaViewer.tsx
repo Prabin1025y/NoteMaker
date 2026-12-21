@@ -1,6 +1,7 @@
 
 import katex from "katex";
 import "katex/dist/katex.min.css";
+import { MATH_RENDER_OPTIONS, stripMathDelimiters } from "@/lib/math-content";
 
 export default function FormulaViewer({
     latex,
@@ -13,9 +14,7 @@ export default function FormulaViewer({
         <div
             className={className}
             dangerouslySetInnerHTML={{
-                __html: katex.renderToString(latex, {
-                    throwOnError: false,
-                }),
+                __html: katex.renderToString(stripMathDelimiters(latex), MATH_RENDER_OPTIONS),
             }}
         />
     );

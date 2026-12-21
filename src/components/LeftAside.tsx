@@ -13,7 +13,7 @@ import {
     TableStateSchema,
 } from "@/validation/editorData";
 import { ALL_DIVIDERS } from "@/utils/Dividers";
-import { makeInitialState } from "@/components/EditorModal/TableSection";
+import { makeInitialState } from "@/lib/table-content";
 import {
     PanelLeftCloseIcon,
     PanelRightCloseIcon,
@@ -36,7 +36,7 @@ const LeftAside = ({
     isExpanded,
     onExpandedChange,
 }: LeftAsideProps) => {
-    const { isGenerating, setIsAiOpen } = useNoteStore();
+    const { isGenerating, setAiDialog } = useNoteStore();
 
     const handleBlockClick = (block: BlockItem) => {
         const base = {
@@ -152,7 +152,7 @@ const LeftAside = ({
         >
             <aside
                 aria-label="Block tools"
-                className={`relative group/aside flex h-full shrink-0 flex-col overflow-hidden border-r border-muted bg-card/50 transition-[width] duration-300 ease-out max-[624px]:absolute max-[624px]:inset-y-0 max-[624px]:left-0 ${isExpanded ? `${EXPANDED_WIDTH} max-[624px]:z-30 max-[624px]:bg-card max-[624px]:shadow-xl` : COLLAPSED_WIDTH}`}
+                className={`note-editor-sidebar relative group/aside flex h-full shrink-0 flex-col overflow-hidden border-r border-muted bg-card/50 transition-[width] duration-300 ease-out max-[624px]:absolute max-[624px]:inset-y-0 max-[624px]:left-0 ${isExpanded ? `${EXPANDED_WIDTH} max-[624px]:z-30 max-[624px]:bg-card max-[624px]:shadow-xl` : COLLAPSED_WIDTH}`}
             >
                 <div className="flex flex-1 flex-col overflow-y-auto overflow-x-hidden py-3">
                     {/* AI Generator button */}
@@ -164,12 +164,12 @@ const LeftAside = ({
                             <div className="flex gap-2 items-center">
                                 <Button
                                     size="sm"
-                                    onClick={() => setIsAiOpen(true)}
+                                    onClick={() => setAiDialog({ type: "generate" })}
                                     disabled={isGenerating}
                                     className={`${isGenerating && "cursor-not-allowed opacity-70"} flex-1 bg-primary text-primary-foreground transition-[filter] duration-150 hover:brightness-105`}
                                 >
                                     <Sparkles size={14} />
-                                    AI Block Generator
+                                    Generate with AI
                                 </Button>
                                 <button
                                     type="button"
@@ -186,9 +186,11 @@ const LeftAside = ({
                             <>
                                 <button
                                     type="button"
-                                    onClick={() => setIsAiOpen(true)}
-                                    title="AI Block Generator"
-                                    className="group-hover/aside:hidden max-md:hidden flex h-9 w-9 items-center justify-center rounded-lg text-primary transition-colors hover:bg-tint"
+                                    onClick={() => setAiDialog({ type: "generate" })}
+                                    disabled={isGenerating}
+                                    title="Generate with AI"
+                                    aria-label="Generate with AI"
+                                    className="group-hover/aside:hidden max-md:hidden flex h-9 w-9 items-center justify-center rounded-lg text-primary transition-colors hover:bg-tint disabled:opacity-50"
                                 >
                                     <Sparkles size={18} />
                                 </button>

@@ -13,7 +13,7 @@ import {
     INITIAL_JSON_EDITOR,
     INITIAL_JSON_HEADING,
 } from "./UtilFunctions";
-import { makeInitialState } from "@/components/EditorModal/TableSection";
+import { makeInitialState } from "@/lib/table-content";
 import { ALL_DIVIDERS } from "./Dividers";
 import { blockTypeOptions, ContentType } from "@/types/Editor";
 

@@ -140,7 +140,7 @@ export default function InlineBlockEditor({
                     className={`min-w-0 outline-none ${usesBlockFrame ? "pt-2" : ""}`}
                 >
                     <div
-                        className={`relative min-w-0 rounded-xl outline outline-1 outline-offset-2 outline-(--ds-focus-ring) ${frameClassName}`}
+                        className={`relative min-w-0 ${state.currentType === "table" ? "rounded-md" : "rounded-xl"} outline outline-1 outline-offset-2 outline-(--ds-focus-ring) ${frameClassName}`}
                         style={hasDesign && usesBlockFrame ? {
                             backgroundColor: color.primaryColorHex + "20",
                             borderColor: color.borderColorHex + "80",
