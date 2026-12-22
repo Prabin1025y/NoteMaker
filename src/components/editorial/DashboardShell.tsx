@@ -1046,6 +1046,7 @@ import { SearchDialog } from "./SearchDialog";
 import { SiteFooter } from "./SiteFooter";
 import {
     buildFolderTree,
+    getDescendantIds,
     getErrorMessage,
     sortFolders,
     type FolderTreeNode,
@@ -1189,12 +1190,17 @@ function SidebarContent({ onNavigate, mobile = false }: SidebarContentProps) {
         try {
             const deletedId = deleteTarget.id;
             const deletedName = deleteTarget.name;
+            const deletedIds = new Set([
+                deletedId,
+                ...getDescendantIds(folders, deletedId),
+            ]);
             await deleteFolder.mutateAsync(deletedId);
             // Drop any saved collapse state for the deleted folder
-            useDashboardStore.getState().setFolderOpen(deletedId, true);
+            const store = useDashboardStore.getState();
+            deletedIds.forEach((folderId) => store.setFolderOpen(folderId, true));
             setDeleteTarget(null);
             toast.success(`Folder "${deletedName}" deleted`);
-            if (activeFolderId === deletedId) {
+            if (activeFolderId && deletedIds.has(activeFolderId)) {
                 onNavigate?.();
                 router.push("/dashboard/folders");
             }
@@ -1210,12 +1216,17 @@ function SidebarContent({ onNavigate, mobile = false }: SidebarContentProps) {
         void signOut({ redirectTo: "/" });
     };
 
+    const deleteTargetDescendantIds = deleteTarget
+        ? getDescendantIds(folders, deleteTarget.id)
+        : new Set<string>();
     const deleteTargetCount = deleteTarget
-        ? notes.filter((note) => note.folderId === deleteTarget.id).length
+        ? notes.filter(
+              (note) =>
+                  note.folderId === deleteTarget.id ||
+                  deleteTargetDescendantIds.has(note.folderId),
+          ).length
         : 0;
-    const deleteTargetChildren = deleteTarget
-        ? folders.filter((folder) => folder.parentId === deleteTarget.id).length
-        : 0;
+    const deleteTargetChildren = deleteTargetDescendantIds.size;
 
     return (
         <div
@@ -1546,17 +1557,26 @@ function SidebarContent({ onNavigate, mobile = false }: SidebarContentProps) {
                 }
                 description={
                     deleteTarget
-                        ? deleteTargetChildren > 0
-                            ? `This folder still contains ${deleteTargetChildren} child folder${
-                                  deleteTargetChildren === 1 ? "" : "s"
-                              }. Move or delete ${deleteTargetChildren === 1 ? "it" : "them"} before deleting the folder.`
-                            : deleteTargetCount > 0
-                              ? `This folder still contains ${deleteTargetCount} note${
-                                    deleteTargetCount === 1 ? "" : "s"
-                                }. Move or delete ${
-                                    deleteTargetCount === 1 ? "it" : "them"
-                                } before deleting the folder.`
-                              : `The empty folder "${deleteTarget.name}" will be removed. This action cannot be undone.`
+                        ? deleteTargetCount > 0 || deleteTargetChildren > 0
+                            ? `This folder contains ${
+                                  deleteTargetCount > 0
+                                      ? `${deleteTargetCount} note${
+                                            deleteTargetCount === 1 ? "" : "s"
+                                        }`
+                                      : ""
+                              }${
+                                  deleteTargetCount > 0 &&
+                                  deleteTargetChildren > 0
+                                      ? " and "
+                                      : ""
+                              }${
+                                  deleteTargetChildren > 0
+                                      ? `${deleteTargetChildren} subfolder${
+                                            deleteTargetChildren === 1 ? "" : "s"
+                                        }`
+                                      : ""
+                              }. Deleting it will permanently remove everything inside. This action cannot be undone.`
+                            : `The empty folder "${deleteTarget.name}" will be removed. This action cannot be undone.`
                         : ""
                 }
                 confirmLabel="Delete folder"

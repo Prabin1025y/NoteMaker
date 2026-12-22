@@ -63,27 +63,35 @@ export async function updateFolder(
 }
 
 export async function deleteFolder(id: string, authorId: string) {
-    // Note.folderId is required, so deleting a folder would cascade-delete its
-    // notes. Guard against accidental data loss by refusing non-empty folders.
-    const noteCount = await folderRepository.countNotesInFolder(id, authorId);
-    if (noteCount > 0) {
-        throw new GeneralBadRequestError(
-            `This folder still has ${noteCount} note${
-                noteCount === 1 ? "" : "s"
-            }. Move or delete them before deleting the folder.`,
-        );
+    const folders = await folderRepository.findFolderTreeForAuthor(authorId);
+    if (!folders.some((folder) => folder.id === id)) return false;
+
+    const childrenByParent = new Map<string, string[]>();
+    for (const folder of folders) {
+        if (!folder.parentId) continue;
+        const siblings = childrenByParent.get(folder.parentId) ?? [];
+        siblings.push(folder.id);
+        childrenByParent.set(folder.parentId, siblings);
     }
 
-    const childCount = await folderRepository.countChildrenInFolder(id, authorId);
-    if (childCount > 0) {
-        throw new GeneralBadRequestError(
-            `This folder still has ${childCount} child folder${
-                childCount === 1 ? "" : "s"
-            }. Move or delete ${childCount === 1 ? "it" : "them"} before deleting the folder.`,
-        );
+    const parentFirstIds: string[] = [];
+    const visited = new Set<string>();
+    const queue = [id];
+    while (queue.length > 0) {
+        const currentId = queue.shift()!;
+        if (visited.has(currentId)) continue;
+        visited.add(currentId);
+        parentFirstIds.push(currentId);
+        queue.push(...(childrenByParent.get(currentId) ?? []));
     }
 
-    return folderRepository.deleteFolderForAuthor(id, authorId);
+    const result = await folderRepository.deleteFolderTree(
+        authorId,
+        parentFirstIds,
+        [...parentFirstIds].reverse(),
+    );
+
+    return result.foldersDeleted > 0 ? result : false;
 }
 
 async function validateFolderParent(
