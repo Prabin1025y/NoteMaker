@@ -239,7 +239,7 @@ export default function NotePage() {
             if (!leave) return;
         }
 
-        router.push("/");
+        router.push("/dashboard");
     };
 
     const handleSave = useCallback(async () => {

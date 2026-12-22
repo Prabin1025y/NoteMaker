@@ -6,6 +6,7 @@ import {
     UpdateFolderPayload,
 } from "@/services/folderService";
 import { handleApiError } from "@/utils/handleApiError";
+import { notesKeys } from "./useNotes";
 import {
     useMutation,
     useQuery,
@@ -74,6 +75,7 @@ export function useUpdateFolder() {
 
         onSettled: () => {
             queryClient.invalidateQueries({ queryKey: foldersKeys.all });
+            queryClient.invalidateQueries({ queryKey: notesKeys.all });
         },
     });
 }

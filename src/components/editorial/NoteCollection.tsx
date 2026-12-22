@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Search, StickyNote } from "lucide-react";
+import { StickyNote } from "lucide-react";
 import { useDashboardStore } from "@/Context/DashboardStore";
 import { cn } from "@/lib/utils";
 import type { NoteType } from "@/types/custom/notes";
@@ -38,26 +38,12 @@ export function NoteCollection({
     showToolbar = true,
 }: NoteCollectionProps) {
     const layout = useDashboardStore((state) => state.layout);
-    const searchQuery = useDashboardStore((state) => state.searchQuery);
-    const setSearchQuery = useDashboardStore((state) => state.setSearchQuery);
 
     if (loading) {
         return <CollectionSkeleton cards={Math.min(Math.max(totalCount, 3), 6)} />;
     }
 
     if (notes.length === 0) {
-        if (searchQuery.trim()) {
-            return (
-                <EmptyState
-                    title={`No notes match "${searchQuery.trim()}"`}
-                    description="Try a shorter phrase, a different keyword, or clear the search to see everything in this collection again."
-                    actionLabel="Clear search"
-                    onAction={() => setSearchQuery("")}
-                    icon={<Search size={25} />}
-                />
-            );
-        }
-
         return (
             <EmptyState
                 title={empty.title}

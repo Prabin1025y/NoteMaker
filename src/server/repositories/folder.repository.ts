@@ -32,6 +32,7 @@ export async function createFolder(
     return prisma.folder.create({
         data: {
             name: data.name,
+            parentId: data.parentId ?? null,
             color: data.color,
             icon: data.icon ?? null,
             authorId,
@@ -56,14 +57,31 @@ export async function updateFolderForAuthor(
     return findByIdForAuthor(id, authorId);
 }
 
-export async function countNotesInFolder(id: string, authorId: string) {
-    return prisma.note.count({ where: { folderId: id, authorId } });
+export async function findFolderTreeForAuthor(authorId: string) {
+    return prisma.folder.findMany({
+        where: { authorId },
+        select: { id: true, parentId: true },
+    });
 }
 
-export async function deleteFolderForAuthor(id: string, authorId: string) {
-    const result = await prisma.folder.deleteMany({
-        where: { id, authorId },
-    });
+export async function deleteFolderTree(
+    authorId: string,
+    folderIds: string[],
+    leafFirstFolderIds: string[],
+) {
+    return prisma.$transaction(async (tx) => {
+        const notes = await tx.note.deleteMany({
+            where: { authorId, folderId: { in: folderIds } },
+        });
 
-    return result.count > 0;
+        let foldersDeleted = 0;
+        for (const folderId of leafFirstFolderIds) {
+            const result = await tx.folder.deleteMany({
+                where: { id: folderId, authorId },
+            });
+            foldersDeleted += result.count;
+        }
+
+        return { foldersDeleted, notesDeleted: notes.count };
+    });
 }

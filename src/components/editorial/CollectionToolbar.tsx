@@ -1,6 +1,6 @@
 "use client";
 
-import { LayoutGrid, List, Search, X } from "lucide-react";
+import { LayoutGrid, List } from "lucide-react";
 import { useDashboardStore } from "@/Context/DashboardStore";
 import { cn } from "@/lib/utils";
 import type { NoteLayout, NoteSortKey } from "@/types/misc";
@@ -23,10 +23,8 @@ export function CollectionToolbar({
 }: CollectionToolbarProps) {
     const sort = useDashboardStore((state) => state.sort);
     const layout = useDashboardStore((state) => state.layout);
-    const searchQuery = useDashboardStore((state) => state.searchQuery);
     const setSort = useDashboardStore((state) => state.setSort);
     const setLayout = useDashboardStore((state) => state.setLayout);
-    const setSearchQuery = useDashboardStore((state) => state.setSearchQuery);
 
     const selectLayout = (nextLayout: NoteLayout) => setLayout(nextLayout);
 
@@ -39,24 +37,10 @@ export function CollectionToolbar({
     return (
         <div className="mb-4 flex min-h-[45px] items-center justify-between gap-4 max-[520px]:flex-col max-[520px]:items-start max-[520px]:gap-[10px]">
             <div className="min-w-0 text-[0.71rem] font-[650] text-ed-muted" aria-live="polite">
-                {searchQuery.trim() ? (
-                    <span className="inline-flex max-w-full items-center gap-[6px] rounded-full border border-ed-line bg-ed-surface-2 py-[5px] pl-[10px] pr-[6px] font-[750] text-ed-ink-soft">
-                        <Search size={13} /> &ldquo;{searchQuery.trim()}&rdquo;
-                        <button
-                            type="button"
-                            className="inline-flex size-[23px] items-center justify-center rounded-full border-0 bg-ed-surface-3 text-ed-ink-soft"
-                            onClick={() => setSearchQuery("")}
-                            aria-label="Clear search filter"
-                        >
-                            <X size={13} />
-                        </button>
-                    </span>
-                ) : (
-                    <span>
-                        Showing <strong className="font-extrabold text-ed-ink">{shownCount}</strong> of{" "}
-                        <strong className="font-extrabold text-ed-ink">{totalCount}</strong>
-                    </span>
-                )}
+                <span>
+                    Showing <strong className="font-extrabold text-ed-ink">{shownCount}</strong> of{" "}
+                    <strong className="font-extrabold text-ed-ink">{totalCount}</strong>
+                </span>
             </div>
 
             <div className="flex items-center gap-2 max-[520px]:w-full">

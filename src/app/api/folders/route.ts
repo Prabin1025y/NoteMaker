@@ -13,10 +13,13 @@ export const GET = withErrorHandling(async () => {
     const shaped = folders.map((folder) => ({
         id: folder.id,
         name: folder.name,
+        parentId: folder.parentId,
         color: folder.color,
         icon: folder.icon,
         isFavorite: folder.isFavorite,
         notesCount: folder._count.notes,
+        createdAt: folder.createdAt.toISOString(),
+        updatedAt: folder.updatedAt.toISOString(),
     }));
 
     return NextResponse.json({ folders: shaped });
@@ -34,10 +37,13 @@ export const POST = withErrorHandling(async (req) => {
             folder: {
                 id: folder.id,
                 name: folder.name,
+                parentId: folder.parentId,
                 color: folder.color,
                 icon: folder.icon,
                 isFavorite: folder.isFavorite,
                 notesCount: folder._count.notes,
+                createdAt: folder.createdAt.toISOString(),
+                updatedAt: folder.updatedAt.toISOString(),
             },
         },
         { status: 201 },
