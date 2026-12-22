@@ -6,7 +6,6 @@ import {
     ArrowUpRight,
     Pin,
     Plus,
-    Search,
     StickyNote,
 } from "lucide-react";
 import { useDashboardStore } from "@/Context/DashboardStore";
@@ -18,7 +17,7 @@ import { CollectionToolbar } from "./CollectionToolbar";
 import { EmptyState } from "./EmptyState";
 import { FolderCard, folderCardGridClassName } from "./FolderCard";
 import { NoteCollection } from "./NoteCollection";
-import { filterNotes, getFolderPath, sortFoldersByRecent } from "./utils";
+import { getFolderPath, sortFoldersByRecent } from "./utils";
 
 const RECENT_FOLDER_LIMIT = 6;
 
@@ -26,9 +25,7 @@ export function DashboardHome() {
     const { data: session } = useSession();
     const { data: notes = [], isLoading: notesLoading } = useGetAllNotes();
     const { data: folders = [], isLoading: foldersLoading } = useGetAllFolders();
-    const searchQuery = useDashboardStore((state) => state.searchQuery);
     const sort = useDashboardStore((state) => state.sort);
-    const setSearchQuery = useDashboardStore((state) => state.setSearchQuery);
     const setIsCreateModalOpen = useDashboardStore(
         (state) => state.setIsCreateModalOpen,
     );
@@ -46,17 +43,14 @@ export function DashboardHome() {
         0,
         RECENT_FOLDER_LIMIT,
     );
-    const filtered = filterNotes(notes, searchQuery);
     const visiblePinned = sortNotes(
-        filtered.filter((note) => note.isPinned),
+        notes.filter((note) => note.isPinned),
         sort,
     );
     const visibleRecent = sortNotes(
-        filtered.filter((note) => !note.isPinned),
+        notes.filter((note) => !note.isPinned),
         sort,
     );
-    const visibleCount = visiblePinned.length + visibleRecent.length;
-    const isSearching = Boolean(searchQuery.trim());
     const pinnedCount = notes.filter((note) => note.isPinned).length;
 
     const createFirstNote = () => setIsCreateModalOpen(true);
@@ -127,7 +121,7 @@ export function DashboardHome() {
                                     noteCount={count}
                                     contextLabel={
                                         folder.parentId
-                                            ? `in ${getFolderPath(folders, folder.parentId)}`
+                                            ? `${folder.name}`
                                             : undefined
                                     }
                                     tone={index}
@@ -145,11 +139,6 @@ export function DashboardHome() {
             <section className="mt-10" aria-labelledby="notes-heading">
                 <div className="mb-[15px] flex items-center justify-between gap-[18px]">
                     <h2 id="notes-heading" className="m-0 font-editorial text-[1.72rem] font-normal leading-none">On the desk</h2>
-                    {isSearching && (
-                        <span className="font-hand text-[1.08rem] font-semibold text-ed-muted">
-                            Filtering by &ldquo;{searchQuery.trim()}&rdquo;
-                        </span>
-                    )}
                 </div>
 
                 {loading ? (
@@ -167,68 +156,53 @@ export function DashboardHome() {
                 ) : (
                     <>
                         <CollectionToolbar
-                            shownCount={visibleCount}
+                            shownCount={notes.length}
                             totalCount={notes.length}
                         />
-                        {visibleCount === 0 ? (
-                            <EmptyState
-                                title={`No notes match "${searchQuery.trim()}"`}
-                                description="Try a shorter phrase or clear the search to bring your whole desk back."
-                                actionLabel="Clear search"
-                                onAction={() => setSearchQuery("")}
-                                icon={<Search size={25} />}
-                            />
-                        ) : (
-                            <div className="grid gap-[35px]">
-                                {visiblePinned.length > 0 && (
-                                    <section aria-labelledby="pinned-heading">
-                                        <div className="mb-3 flex items-center justify-between gap-4 max-[520px]:flex-col max-[520px]:items-start max-[520px]:gap-1">
-                                            <h3 id="pinned-heading" className="m-0 inline-flex items-center gap-2 font-editorial text-[1.42rem] font-normal leading-none">
-                                                <Pin size={17} fill="currentColor" className="text-ed-primary" />{" "}
-                                                Pinned
-                                            </h3>
-                                            <span className="font-hand text-base font-semibold text-ed-muted">
-                                                {visiblePinned.length} pinned note
-                                                {visiblePinned.length === 1 ? "" : "s"}
-                                            </span>
-                                        </div>
-                                        <NoteCollection
-                                            notes={visiblePinned}
-                                            totalCount={notes.length}
-                                            showToolbar={false}
-                                            heading="Pinned notes"
-                                            empty={{
-                                                title: "No pinned notes",
-                                                description: "",
-                                            }}
-                                        />
-                                    </section>
-                                )}
+                        <div className="grid gap-[35px]">
+                            {visiblePinned.length > 0 && (
+                                <section aria-labelledby="pinned-heading">
+                                    <div className="mb-3 flex items-center justify-between gap-4 max-[520px]:flex-col max-[520px]:items-start max-[520px]:gap-1">
+                                        <h3 id="pinned-heading" className="m-0 inline-flex items-center gap-2 font-editorial text-[1.42rem] font-normal leading-none">
+                                            <Pin size={17} fill="currentColor" className="text-ed-primary" />{" "}
+                                            Pinned
+                                        </h3>
+                                        <span className="font-hand text-base font-semibold text-ed-muted">
+                                            {visiblePinned.length} pinned note
+                                            {visiblePinned.length === 1 ? "" : "s"}
+                                        </span>
+                                    </div>
+                                    <NoteCollection
+                                        notes={visiblePinned}
+                                        totalCount={notes.length}
+                                        showToolbar={false}
+                                        heading="Pinned notes"
+                                        empty={{
+                                            title: "No pinned notes",
+                                            description: "",
+                                        }}
+                                    />
+                                </section>
+                            )}
 
-                                {visibleRecent.length > 0 && (
-                                    <section aria-labelledby="recent-heading">
-                                        <div className="mb-3 flex items-center justify-between gap-4 max-[520px]:flex-col max-[520px]:items-start max-[520px]:gap-1">
-                                            <h3 id="recent-heading" className="m-0 inline-flex items-center gap-2 font-editorial text-[1.42rem] font-normal leading-none">Recent notes</h3>
-                                            {/* <span>
-                                                {visibleRecent.length} note
-                                                {visibleRecent.length === 1 ? "" : "s"}{" "}
-                                                
-                                            </span> */}
-                                        </div>
-                                        <NoteCollection
-                                            notes={visibleRecent}
-                                            totalCount={notes.length}
-                                            showToolbar={false}
-                                            heading="Recent notes"
-                                            empty={{
-                                                title: "No recent notes",
-                                                description: "",
-                                            }}
-                                        />
-                                    </section>
-                                )}
-                            </div>
-                        )}
+                            {visibleRecent.length > 0 && (
+                                <section aria-labelledby="recent-heading">
+                                    <div className="mb-3 flex items-center justify-between gap-4 max-[520px]:flex-col max-[520px]:items-start max-[520px]:gap-1">
+                                        <h3 id="recent-heading" className="m-0 inline-flex items-center gap-2 font-editorial text-[1.42rem] font-normal leading-none">Recent notes</h3>
+                                    </div>
+                                    <NoteCollection
+                                        notes={visibleRecent}
+                                        totalCount={notes.length}
+                                        showToolbar={false}
+                                        heading="Recent notes"
+                                        empty={{
+                                            title: "No recent notes",
+                                            description: "",
+                                        }}
+                                    />
+                                </section>
+                            )}
+                        </div>
                     </>
                 )}
             </section>

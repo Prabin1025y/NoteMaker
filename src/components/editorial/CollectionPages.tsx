@@ -24,7 +24,7 @@ import { EmptyState } from "./EmptyState";
 import { FolderDialog } from "./FolderDialog";
 import { FolderCard, folderCardGridClassName } from "./FolderCard";
 import { NoteCollection } from "./NoteCollection";
-import { filterNotes, sortFolders } from "./utils";
+import { sortFolders } from "./utils";
 
 const dashboardPageClassName =
     "mx-auto w-full max-w-[1380px] px-[clamp(24px,4vw,54px)] pb-[68px] pt-10 [animation:rise-in_300ms_ease-out] max-[780px]:px-5 max-[780px]:pb-[54px] max-[780px]:pt-[29px] max-[520px]:px-[15px]";
@@ -144,13 +144,12 @@ function CollectionHeader({
 export function AllNotesPage() {
     const router = useRouter();
     const { data: notes = [], isLoading } = useGetAllNotes();
-    const searchQuery = useDashboardStore((state) => state.searchQuery);
     const sort = useDashboardStore((state) => state.sort);
     const setIsCreateModalOpen = useDashboardStore(
         (state) => state.setIsCreateModalOpen,
     );
 
-    const visible = sortNotes(filterNotes(notes, searchQuery), sort);
+    const visible = sortNotes(notes, sort);
     const openCreateNote = () => setIsCreateModalOpen(true);
 
     return (
@@ -187,14 +186,13 @@ export function AllNotesPage() {
 export function FavoritesPage() {
     const router = useRouter();
     const { data: notes = [], isLoading } = useGetAllNotes();
-    const searchQuery = useDashboardStore((state) => state.searchQuery);
     const sort = useDashboardStore((state) => state.sort);
     const setIsCreateModalOpen = useDashboardStore(
         (state) => state.setIsCreateModalOpen,
     );
 
     const favorites = notes.filter((note) => note.isFavorite);
-    const visible = sortNotes(filterNotes(favorites, searchQuery), sort);
+    const visible = sortNotes(favorites, sort);
     const openCreateNote = () => setIsCreateModalOpen(true);
 
     return (
@@ -390,7 +388,6 @@ export function FolderPage({ folderId }: { folderId: string }) {
     const { data: notes = [], isLoading: notesLoading } = useGetAllNotes();
     const { data: folders = [], isLoading: foldersLoading } =
         useGetAllFolders();
-    const searchQuery = useDashboardStore((state) => state.searchQuery);
     const sort = useDashboardStore((state) => state.sort);
     const setIsCreateModalOpen = useDashboardStore(
         (state) => state.setIsCreateModalOpen,
@@ -420,7 +417,7 @@ export function FolderPage({ folderId }: { folderId: string }) {
     const childFolders = sortFolders(
         folders.filter((item) => item.parentId === folder.id),
     );
-    const visible = sortNotes(filterNotes(folderNotes, searchQuery), sort);
+    const visible = sortNotes(folderNotes, sort);
     const openCreateNote = () => setIsCreateModalOpen(true);
     const ancestors: FolderOption[] = [];
     const seenAncestors = new Set<string>();

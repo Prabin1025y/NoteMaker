@@ -1,19 +1,25 @@
+
 "use client";
 
 import { useState } from "react";
 import Link from "next/link";
-import { FileText, Folder, Pin, Star, Trash2 } from "lucide-react";
+import { Pin, Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useGetAllFolders } from "@/hooks/custom/useFolders";
 import { useDeleteNote, useUpdateNote } from "@/hooks/custom/useNotes";
 import { cn } from "@/lib/utils";
+import { resolveFolderColor } from "@/utils/folderColors";
 import type { NoteType } from "@/types/custom/notes";
 import type { NoteLayout } from "@/types/misc";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { formatUpdated, getFolderPath } from "./utils";
 
 const iconButtonClassName =
-    "inline-flex size-[33px] shrink-0 items-center justify-center rounded-full border-0 bg-transparent text-ed-ink-soft transition-[background-color,color,transform,scale] duration-[160ms] ease-[ease] enabled:hover:bg-ed-surface-3 enabled:hover:text-ed-ink enabled:active:scale-[0.94] disabled:opacity-[0.45]";
+    "inline-flex size-[33px] shrink-0 items-center justify-center rounded-full border-0 bg-transparent text-ed-ink-soft transition-[background-color,color,opacity,transform,scale] duration-[160ms] ease-[ease] enabled:hover:bg-ed-surface-3 enabled:hover:text-ed-ink enabled:active:scale-[0.94] disabled:opacity-[0.45]";
+
+// Inactive actions stay hidden until the card is hovered or focused (mouse devices only)
+const revealClassName =
+    "[@media(hover:hover)]:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100";
 
 interface NoteCardProps {
     note: NoteType;
@@ -30,6 +36,10 @@ export function NoteCard({ note, layout }: NoteCardProps) {
 
     const folderName = getFolderPath(folders, note.folderId) || "Unfiled";
     const updatedLabel = formatUpdated(note.updatedAt);
+    const folder = folders.find((f) => f.id === note.folderId);
+    const folderColor = folder ? resolveFolderColor(folder.color).dot : "#8b93a7";
+    const blocks = note.blocksCount ?? 0;
+    const blocksLabel = `${blocks} block${blocks === 1 ? "" : "s"}`;
 
     const handleFavorite = async () => {
         if (busyAction) return;
@@ -84,137 +94,175 @@ export function NoteCard({ note, layout }: NoteCardProps) {
         }
     };
 
-    return (
-        <article
+    const title = note.title || "Untitled";
+    const description = note.description || "A quiet page, ready for the next idea.";
+
+    // Subject name with a highlighter background in the folder colour
+    const subject = (className?: string) => (
+        <span
             className={cn(
-                "relative flex rounded-[17px] border border-ed-line bg-ed-surface-2 [transition:transform_200ms_cubic-bezier(0.2,0.8,0.2,1),translate_200ms_cubic-bezier(0.2,0.8,0.2,1),border-color_180ms_ease,background-color_180ms_ease] hover:border-ed-line-strong hover:bg-[color-mix(in_srgb,var(--surface-2)_84%,var(--surface))] focus-within:border-ed-line-strong focus-within:bg-[color-mix(in_srgb,var(--surface-2)_84%,var(--surface))]",
-                layout === "list"
-                    ? "min-h-0 hover:-translate-y-px focus-within:-translate-y-px"
-                    : "min-h-[224px] hover:-translate-y-[3px] focus-within:-translate-y-[3px]",
+                "max-w-40 truncate rounded-sm px-1.5 py-0.5 text-[11px] font-semibold text-ed-ink",
+                className,
             )}
+            style={{ backgroundColor: `color-mix(in srgb, ${folderColor} 32%, transparent)` }}
         >
-            <Link
-                href={`/note/${note.id}`}
-                className={cn(
-                    "min-w-0 flex-1 rounded-[17px] focus-visible:outline-offset-[-4px]!",
-                    layout === "list"
-                        ? "grid grid-cols-[minmax(190px,0.82fr)_minmax(0,1.4fr)] items-center gap-x-6 gap-y-[3px] pb-[13px] pl-[17px] pr-[118px] pt-[13px] [grid-template-areas:'top_desc'_'title_desc'_'meta_desc'] max-[780px]:flex max-[780px]:flex-col max-[780px]:items-stretch max-[780px]:gap-0 max-[780px]:pb-[15px] max-[780px]:pl-[18px] max-[780px]:pr-[18px] max-[780px]:pt-[17px]"
-                        : "flex flex-col px-[18px] pb-[15px] pt-[17px]",
-                )}
-            >
-                <div
-                    className={cn(
-                        "flex items-center",
-                        layout === "list"
-                            ? "[grid-area:top] min-h-0 self-end p-0 max-[780px]:self-stretch max-[780px]:pr-[103px]"
-                            : "min-h-[30px] pr-[103px]",
-                    )}
-                >
-                    <span className="inline-flex min-h-[27px] max-w-full items-center gap-[6px] overflow-hidden rounded-[3px_10px_3px_3px] bg-[color-mix(in_srgb,var(--surface-3)_42%,transparent)] pb-1 pl-3 pr-[10px] pt-1 text-[0.57rem] font-extrabold uppercase tracking-[0.075em] whitespace-nowrap text-ellipsis text-ed-muted">
-                        <Folder size={13} aria-hidden="true" className="shrink-0 opacity-[0.82]" />
-                        <span className="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">{folderName}</span>
-                    </span>
-                </div>
-                <h3
-                    className={cn(
-                        "overflow-hidden font-editorial text-[1.48rem] font-normal leading-[1.08] tracking-[-0.012em]",
-                        layout === "list"
-                            ? "[grid-area:title] mt-[3px] mb-0 line-clamp-1 self-start max-[780px]:mt-[13px] max-[780px]:mb-2 max-[780px]:line-clamp-2"
-                            : "mt-[13px] mb-2 line-clamp-2",
-                    )}
-                >
-                    {note.title || "Untitled"}
-                </h3>
-                <p
-                    className={cn(
-                        "text-[0.77rem] leading-[1.6] text-ed-muted",
-                        layout === "list"
-                            ? "[grid-area:desc] m-0 line-clamp-2 max-[780px]:mb-[17px] max-[780px]:line-clamp-3"
-                            : "mt-0 mb-[17px] line-clamp-3",
-                    )}
-                >
-                    {note.description || "A quiet page, ready for the next idea."}
-                </p>
-                <div
-                    className={cn(
-                        "flex items-center gap-[7px] text-[0.61rem] font-[650] text-ed-muted",
-                        layout === "list"
-                            ? "[grid-area:meta] mt-1 self-start border-0 p-0 max-[780px]:mt-auto max-[780px]:border-t max-[780px]:border-ed-line max-[780px]:pt-3"
-                            : "mt-auto border-t border-ed-line pt-3",
-                    )}
-                >
-                    <span className="inline-flex items-center gap-[5px] whitespace-nowrap">
-                        <FileText size={14} /> {note.blocksCount ?? 0} block
-                        {(note.blocksCount ?? 0) === 1 ? "" : "s"}
-                    </span>
-                    <span className="size-[3px] rounded-full bg-ed-line-strong" aria-hidden="true" />
-                    <span className="inline-flex items-center gap-[5px] whitespace-nowrap">Updated {updatedLabel.toLowerCase()}</span>
-                </div>
-            </Link>
+            {folderName}
+        </span>
+    );
 
-            <div
-                className={cn(
-                    "absolute flex gap-0",
-                    layout === "list"
-                        ? "right-3 top-1/2 -translate-y-1/2 max-[780px]:top-[10px] max-[780px]:translate-y-0"
-                        : "right-[10px] top-[10px]",
-                )}
-            >
-                <button
-                    type="button"
-                    className={cn(
-                        iconButtonClassName,
-                        note.isFavorite && "text-ed-mustard enabled:hover:bg-[color-mix(in_srgb,var(--mustard)_18%,transparent)] enabled:hover:text-ed-mustard [&_svg]:[animation:pop_280ms_cubic-bezier(0.2,0.8,0.2,1)]",
-                    )}
-                    aria-label={
-                        note.isFavorite
-                            ? `Remove ${note.title} from favourites`
-                            : `Add ${note.title} to favourites`
-                    }
-                    aria-pressed={note.isFavorite}
-                    title={note.isFavorite ? "Remove from favourites" : "Add to favourites"}
-                    disabled={busyAction !== null || updateNote.isPending}
-                    onClick={handleFavorite}
-                >
-                    <Star size={17} fill={note.isFavorite ? "currentColor" : "none"} />
-                </button>
-                <button
-                    type="button"
-                    className={cn(
-                        iconButtonClassName,
-                        note.isPinned && "text-ed-primary enabled:hover:bg-[color-mix(in_srgb,var(--primary)_14%,transparent)] enabled:hover:text-ed-primary [&_svg]:[animation:pop_280ms_cubic-bezier(0.2,0.8,0.2,1)]",
-                    )}
-                    aria-label={note.isPinned ? `Unpin ${note.title}` : `Pin ${note.title}`}
-                    aria-pressed={note.isPinned}
-                    title={note.isPinned ? "Unpin note" : "Pin note"}
-                    disabled={busyAction !== null || updateNote.isPending}
-                    onClick={handlePin}
-                >
-                    <Pin size={17} fill={note.isPinned ? "currentColor" : "none"} />
-                </button>
-                <button
-                    type="button"
-                    className={cn(
-                        iconButtonClassName,
-                        "text-ed-muted enabled:hover:bg-ed-danger-soft enabled:hover:text-ed-danger",
-                    )}
-                    aria-label={`Delete ${note.title}`}
-                    title="Delete note"
-                    onClick={() => setConfirmOpen(true)}
-                >
-                    <Trash2 size={17} />
-                </button>
-            </div>
+    const marginLine = (
+        <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-9 w-px"
+            style={{ backgroundColor: folderColor }}
+        />
+    );
 
-            <ConfirmDialog
-                open={confirmOpen}
-                onOpenChange={setConfirmOpen}
-                title="Let this note go?"
-                description={`"${note.title || "Untitled"}" will be removed from your notes. This action cannot be undone.`}
-                confirmLabel="Delete note"
-                loading={deleting}
-                onConfirm={handleDelete}
-            />
-        </article>
+    const actions = (className?: string) => (
+        <div className={cn("flex shrink-0 gap-0", className)}>
+            <button
+                type="button"
+                className={cn(
+                    iconButtonClassName,
+                    !note.isFavorite && revealClassName,
+                    note.isFavorite && "text-ed-mustard enabled:hover:bg-[color-mix(in_srgb,var(--mustard)_18%,transparent)] enabled:hover:text-ed-mustard [&_svg]:[animation:pop_280ms_cubic-bezier(0.2,0.8,0.2,1)]",
+                )}
+                aria-label={
+                    note.isFavorite
+                        ? `Remove ${note.title} from favourites`
+                        : `Add ${note.title} to favourites`
+                }
+                aria-pressed={note.isFavorite}
+                title={note.isFavorite ? "Remove from favourites" : "Add to favourites"}
+                disabled={busyAction !== null || updateNote.isPending}
+                onClick={handleFavorite}
+            >
+                <Star size={17} fill={note.isFavorite ? "currentColor" : "none"} />
+            </button>
+            <button
+                type="button"
+                className={cn(
+                    iconButtonClassName,
+                    !note.isPinned && revealClassName,
+                    note.isPinned && "text-ed-primary enabled:hover:bg-[color-mix(in_srgb,var(--primary)_14%,transparent)] enabled:hover:text-ed-primary [&_svg]:[animation:pop_280ms_cubic-bezier(0.2,0.8,0.2,1)]",
+                )}
+                aria-label={note.isPinned ? `Unpin ${note.title}` : `Pin ${note.title}`}
+                aria-pressed={note.isPinned}
+                title={note.isPinned ? "Unpin note" : "Pin note"}
+                disabled={busyAction !== null || updateNote.isPending}
+                onClick={handlePin}
+            >
+                <Pin size={17} fill={note.isPinned ? "currentColor" : "none"} />
+            </button>
+            <button
+                type="button"
+                className={cn(
+                    iconButtonClassName,
+                    revealClassName,
+                    "text-ed-muted enabled:hover:bg-ed-danger-soft enabled:hover:text-ed-danger",
+                )}
+                aria-label={`Delete ${note.title}`}
+                title="Delete note"
+                onClick={() => setConfirmOpen(true)}
+            >
+                <Trash2 size={17} />
+            </button>
+        </div>
+    );
+
+    const confirmDialog = (
+        <ConfirmDialog
+            open={confirmOpen}
+            onOpenChange={setConfirmOpen}
+            title="Let this note go?"
+            description={`"${title}" will be removed from your notes. This action cannot be undone.`}
+            confirmLabel="Delete note"
+            loading={deleting}
+            onConfirm={handleDelete}
+        />
+    );
+
+    if (layout === "list") {
+        return (
+            <>
+                <article className="group relative flex items-center gap-4 border-b border-ed-line bg-ed-surface-2 pr-3 transition-colors duration-[180ms] first:rounded-t-xl last:rounded-b-xl hover:bg-[color-mix(in_srgb,var(--surface-2)_84%,var(--surface))]">
+                    {marginLine}
+                    <Link
+                        href={`/note/${note.id}`}
+                        className="flex min-w-0 flex-1 items-center gap-4 rounded-[inherit] py-3 pl-13 focus-visible:outline-offset-[-4px]!"
+                    >
+                        <div className="min-w-0 flex-1">
+                            <h3 className="truncate font-editorial text-[16px] font-normal text-ed-ink">
+                                {title}
+                            </h3>
+                            <p className="truncate text-[12px] italic text-ed-muted">{description}</p>
+                        </div>
+                        <span className="hidden whitespace-nowrap text-[11px] tabular-nums text-ed-muted sm:block">
+                            {blocksLabel}
+                        </span>
+                        <span className="hidden whitespace-nowrap text-[11px] tabular-nums text-ed-muted md:block">
+                            Updated {updatedLabel.toLowerCase()}
+                        </span>
+                        {subject("hidden lg:block")}
+                    </Link>
+                    {actions()}
+                </article>
+                {confirmDialog}
+            </>
+        );
+    }
+
+    return (
+        <>
+            <article className="group relative flex min-w-0 flex-col drop-shadow-md transition-transform duration-200 hover:-rotate-1 motion-reduce:transition-none">
+                <div
+                    className="relative flex flex-1 flex-col rounded-md bg-ed-surface-2"
+                    style={{
+                        clipPath:
+                            "polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 0 100%)",
+                    }}
+                >
+                    {marginLine}
+                    <Link
+                        href={`/note/${note.id}`}
+                        className="flex min-w-0 flex-1 flex-col rounded-md pb-[52px] pl-12 pr-4 focus-visible:outline-offset-[-4px]!"
+                    >
+                        {/* Ruled lines behind the title and description */}
+                        <div
+                            className="pt-9"
+                            style={{
+                                backgroundImage:
+                                    "repeating-linear-gradient(to bottom, transparent 0 27px, var(--line) 27px 28px)",
+                                backgroundPositionY: "8px",
+                            }}
+                        >
+                            <h3 className="truncate font-editorial text-[19px] font-normal leading-7 text-ed-ink">
+                                {title}
+                            </h3>
+                            <p className="line-clamp-3 h-21 text-[13px] leading-7 text-ed-muted">
+                                {description}
+                            </p>
+                        </div>
+                        <div className="mt-2 text-[11px] tabular-nums text-ed-muted">
+                            {blocksLabel}, updated {updatedLabel.toLowerCase()}
+                        </div>
+                    </Link>
+
+                    {/* Bottom row sits over the link's padding so buttons aren't nested in it */}
+                    <div className="pointer-events-none absolute inset-x-0 bottom-3 flex min-h-[33px] items-center justify-between gap-2 pl-12 pr-2">
+                        {subject()}
+                        {actions("pointer-events-auto ml-auto")}
+                    </div>
+                </div>
+
+                {/* Folded corner */}
+                <span
+                    aria-hidden="true"
+                    className="absolute right-0 top-0 size-7 rounded-bl-md bg-ed-line"
+                    style={{ clipPath: "polygon(0 0, 0 100%, 100% 100%)" }}
+                />
+            </article>
+            {confirmDialog}
+        </>
     );
 }
