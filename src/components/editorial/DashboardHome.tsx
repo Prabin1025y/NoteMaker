@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useSession } from "next-auth/react";
 import {
     ArrowUpRight,
-    Folder,
     Pin,
     Plus,
     Search,
@@ -13,28 +12,15 @@ import {
 import { useDashboardStore } from "@/Context/DashboardStore";
 import { useGetAllFolders } from "@/hooks/custom/useFolders";
 import { useGetAllNotes } from "@/hooks/custom/useNotes";
-import { cn } from "@/lib/utils";
 import { greeting, sortNotes } from "@/utils/UtilFunctions";
 import { CollectionSkeleton } from "./CollectionSkeleton";
 import { CollectionToolbar } from "./CollectionToolbar";
 import { EmptyState } from "./EmptyState";
+import { FolderCard, folderCardGridClassName } from "./FolderCard";
 import { NoteCollection } from "./NoteCollection";
-import { filterNotes, sortFolders } from "./utils";
+import { filterNotes, getFolderPath, sortFoldersByRecent } from "./utils";
 
-const folderTileTones = [
-    "bg-[var(--folder-1)]",
-    "bg-[var(--folder-2)]",
-    "bg-[var(--folder-3)]",
-    "bg-[var(--folder-4)]",
-] as const;
-
-const folderTileClassName = cn(
-    "relative flex min-h-[137px] flex-col rounded-[7px_16px_16px_16px] px-[17px] pb-[14px] pt-4 text-[#261e15]!",
-    "transition-[transform,translate,rotate] duration-[210ms] ease-[cubic-bezier(0.2,0.8,0.2,1)]",
-    "before:absolute before:-top-[10px] before:left-0 before:h-[13px] before:w-16 before:rounded-t-[9px] before:bg-[inherit] before:content-['']",
-    "hover:-translate-y-1 hover:rotate-[-0.6deg]",
-    "max-[520px]:min-h-[126px] max-[520px]:p-[14px]",
-);
+const RECENT_FOLDER_LIMIT = 6;
 
 export function DashboardHome() {
     const { data: session } = useSession();
@@ -56,7 +42,10 @@ export function DashboardHome() {
         day: "numeric",
     }).format(now);
 
-    const orderedFolders = sortFolders(folders);
+    const recentFolders = sortFoldersByRecent(folders).slice(
+        0,
+        RECENT_FOLDER_LIMIT,
+    );
     const filtered = filterNotes(notes, searchQuery);
     const visiblePinned = sortNotes(
         filtered.filter((note) => note.isPinned),
@@ -120,46 +109,35 @@ export function DashboardHome() {
 
             <section className="mt-[34px]" aria-labelledby="folders-heading">
                 <div className="mb-[21px] flex items-center justify-between gap-[18px]">
-                    <h2 id="folders-heading" className="m-0 font-editorial text-[1.72rem] font-normal leading-none">Your shelves</h2>
-                    <Link href="/dashboard/notes" className="inline-flex shrink-0 items-center gap-[7px] border-b border-ed-line-strong py-1 text-[0.77rem] font-extrabold text-ed-ink! transition-[color,border-color,gap] duration-[160ms] ease-[ease] hover:gap-[10px] hover:border-ed-primary hover:text-ed-primary!">
-                        All notes <ArrowUpRight size={15} />
+                    <h2 id="folders-heading" className="m-0 font-editorial text-[1.72rem] font-normal leading-none">Recent folders</h2>
+                    <Link href="/dashboard/folders" className="inline-flex shrink-0 items-center gap-[7px] border-b border-ed-line-strong py-1 text-[0.77rem] font-extrabold text-ed-ink! transition-[color,border-color,gap] duration-[160ms] ease-[ease] hover:gap-[10px] hover:border-ed-primary hover:text-ed-primary!">
+                        Browse folders <ArrowUpRight size={15} />
                     </Link>
                 </div>
-                {orderedFolders.length > 0 ? (
-                    <div className="grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-x-[13px] gap-y-[17px] pt-[11px] max-[520px]:grid-cols-2 max-[520px]:gap-x-[10px] max-[520px]:gap-y-[15px]">
-                        {orderedFolders.map((folder, index) => {
+                {recentFolders.length > 0 ? (
+                    <div className={folderCardGridClassName}>
+                        {recentFolders.map((folder, index) => {
                             const count = notes.filter(
                                 (note) => note.folderId === folder.id,
                             ).length;
-                            const tone = index % 4;
                             return (
-                                <Link
-                                    href={`/dashboard/folders/${folder.id}`}
-                                    className={cn(folderTileClassName, folderTileTones[tone])}
+                                <FolderCard
                                     key={folder.id}
-                                >
-                                    <span className="flex items-center justify-between">
-                                        <Folder size={17} />
-                                        {/* {folder.isFavorite && (
-                                            <Star
-                                                size={14}
-                                                fill="currentColor"
-                                                aria-label="Favourite folder"
-                                            />
-                                        )} */}
-                                    </span>
-                                    <strong className="mt-[13px] font-editorial text-[1.34rem] font-normal leading-[1.05] max-[520px]:text-[1.14rem]">{folder.name}</strong>
-                                    <span className="mt-auto flex items-center justify-between pt-3 text-[0.64rem] font-[750]">
-                                        {count} note{count === 1 ? "" : "s"}{" "}
-                                        <ArrowUpRight size={14} />
-                                    </span>
-                                </Link>
+                                    folder={folder}
+                                    noteCount={count}
+                                    contextLabel={
+                                        folder.parentId
+                                            ? `in ${getFolderPath(folders, folder.parentId)}`
+                                            : undefined
+                                    }
+                                    tone={index}
+                                />
                             );
                         })}
                     </div>
                 ) : (
                     <p className="m-0 rounded-[14px] border border-dashed border-ed-line-strong p-[22px] text-[0.8rem] text-ed-muted">
-                        No shelves yet. Create your first folder from the sidebar.
+                        No folders yet. Create your first folder from the sidebar.
                     </p>
                 )}
             </section>

@@ -16,6 +16,7 @@ export const fetchFolders = async (): Promise<FolderOption[]> => {
 
 export type CreateFolderPayload = {
     name: string;
+    parentId?: string | null;
     color?: string;
     icon?: string;
 };
@@ -40,6 +41,7 @@ export const createFolder = async (payload: CreateFolderPayload) => {
 
 export type UpdateFolderPayload = {
     name?: string;
+    parentId?: string | null;
     color?: string | null;
     icon?: string | null;
     isFavorite?: boolean;

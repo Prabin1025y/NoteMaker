@@ -30,10 +30,13 @@ export const PATCH = withErrorHandling(
             folder: {
                 id: folder.id,
                 name: folder.name,
+                parentId: folder.parentId,
                 color: folder.color,
                 icon: folder.icon,
                 isFavorite: folder.isFavorite,
                 notesCount: folder._count.notes,
+                createdAt: folder.createdAt.toISOString(),
+                updatedAt: folder.updatedAt.toISOString(),
             },
         });
     },

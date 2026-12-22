@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import type { NoteType } from "@/types/custom/notes";
 import type { NoteLayout } from "@/types/misc";
 import { ConfirmDialog } from "./ConfirmDialog";
-import { formatUpdated, getFolderName } from "./utils";
+import { formatUpdated, getFolderPath } from "./utils";
 
 const iconButtonClassName =
     "inline-flex size-[33px] shrink-0 items-center justify-center rounded-full border-0 bg-transparent text-ed-ink-soft transition-[background-color,color,transform,scale] duration-[160ms] ease-[ease] enabled:hover:bg-ed-surface-3 enabled:hover:text-ed-ink enabled:active:scale-[0.94] disabled:opacity-[0.45]";
@@ -28,7 +28,7 @@ export function NoteCard({ note, layout }: NoteCardProps) {
     const [deleting, setDeleting] = useState(false);
     const [busyAction, setBusyAction] = useState<"favorite" | "pin" | null>(null);
 
-    const folderName = getFolderName(folders, note.folderId);
+    const folderName = getFolderPath(folders, note.folderId) || "Unfiled";
     const updatedLabel = formatUpdated(note.updatedAt);
 
     const handleFavorite = async () => {

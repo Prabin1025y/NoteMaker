@@ -78,6 +78,7 @@ export type UpdateNoteSchemaType = z.infer<typeof updateNoteSchema>;
 
 // ---- Folder create / update ----
 export const createFolderSchema = z.object({
+    parentId: z.string().trim().min(1).nullable().optional(),
     name: z.string().trim().min(1, "Folder name is required"),
     color: z.string().trim().optional(),
     icon: z.string().trim().optional(),
@@ -91,6 +92,7 @@ export const updateFolderSchema = z
         color: z.string().trim().nullable().optional(),
         icon: z.string().trim().nullable().optional(),
         isFavorite: z.boolean().optional(),
+        parentId: z.string().trim().min(1).nullable().optional(),
     })
     .refine((data) => Object.keys(data).length > 0, {
         message: "No fields provided to update.",

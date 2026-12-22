@@ -32,6 +32,7 @@ export async function createFolder(
     return prisma.folder.create({
         data: {
             name: data.name,
+            parentId: data.parentId ?? null,
             color: data.color,
             icon: data.icon ?? null,
             authorId,
@@ -58,6 +59,10 @@ export async function updateFolderForAuthor(
 
 export async function countNotesInFolder(id: string, authorId: string) {
     return prisma.note.count({ where: { folderId: id, authorId } });
+}
+
+export async function countChildrenInFolder(id: string, authorId: string) {
+    return prisma.folder.count({ where: { parentId: id, authorId } });
 }
 
 export async function deleteFolderForAuthor(id: string, authorId: string) {

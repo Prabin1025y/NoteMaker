@@ -47,6 +47,7 @@ model Folder {
   id String @id @default(uuid())
 
   name       String
+  parentId   String?
   color      String?
   icon       String?
   isFavorite Boolean  @default(false)
@@ -55,9 +56,13 @@ model Folder {
   updatedAt  DateTime @updatedAt
 
   author User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  parent Folder?  @relation("FolderTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children Folder[] @relation("FolderTree")
   notes  Note[]
 
   @@index([authorId])
+  @@index([parentId])
+  @@index([authorId, parentId])
 }
 
 model Block {

@@ -10,7 +10,7 @@ import { useCreateNote } from "@/hooks/custom/useNotes";
 import { cn } from "@/lib/utils";
 import type { FolderOption } from "@/types/misc";
 import { EditorialWorld } from "./EditorialWorld";
-import { getErrorMessage, sortFolders } from "./utils";
+import { getErrorMessage, getFolderPath, sortFoldersByPath } from "./utils";
 
 const NEW_FOLDER = "__new__";
 
@@ -63,8 +63,10 @@ function getInitialFolderChoice(folders: FolderOption[], pathname: string) {
     if (pathFolderId && folders.some((folder) => folder.id === pathFolderId)) {
         return pathFolderId;
     }
+    const rootFolders = folders.filter((folder) => !folder.parentId);
     return (
-        folders.find((folder) => folder.name.toLowerCase() === "inbox")?.id ??
+        rootFolders.find((folder) => folder.name.toLowerCase() === "inbox")?.id ??
+        rootFolders[0]?.id ??
         folders[0]?.id ??
         NEW_FOLDER
     );
@@ -95,7 +97,7 @@ function CreateNoteDialogContent({
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    const orderedFolders = sortFolders(folders);
+    const orderedFolders = sortFoldersByPath(folders);
     const creatingFolder = folderChoice === NEW_FOLDER;
     const newFolderMissing = creatingFolder && !newFolderName.trim();
     const canSubmit = !loading && !newFolderMissing;
@@ -250,7 +252,7 @@ function CreateNoteDialogContent({
                                 >
                                     {orderedFolders.map((folder) => (
                                         <option key={folder.id} value={folder.id}>
-                                            {folder.name}
+                                            {getFolderPath(folders, folder.id) || folder.name}
                                         </option>
                                     ))}
                                     <option value={NEW_FOLDER}>

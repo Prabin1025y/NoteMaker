@@ -2,6 +2,8 @@ import type {
     SaveNoteSchemaType,
     UpdateNoteSchemaType,
 } from "@/validation/notes";
+import { GeneralBadRequestError } from "@/lib/Error/custom-errors";
+import * as folderRepository from "../repositories/folder.repository";
 import * as noteRepository from "../repositories/note.repository";
 
 export async function saveBlocks(authorId: string, data: SaveNoteSchemaType) {
@@ -29,5 +31,15 @@ export async function updateNoteMeta(
     authorId: string,
     data: UpdateNoteSchemaType,
 ) {
+    if (data.folderId) {
+        const destination = await folderRepository.findByIdForAuthor(
+            data.folderId,
+            authorId,
+        );
+        if (!destination) {
+            throw new GeneralBadRequestError("Folder not found.");
+        }
+    }
+
     return noteRepository.updateNoteMetaForAuthor(id, authorId, data);
 }

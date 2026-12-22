@@ -6,7 +6,10 @@ import { usePathname, useRouter } from "next/navigation";
 import { Dialog } from "radix-ui";
 import { signOut, useSession } from "next-auth/react";
 import {
+    ChevronRight,
+    EllipsisVertical,
     Folder,
+    FolderInput,
     FolderPlus,
     Home,
     LogOut,
@@ -28,14 +31,27 @@ import {
 import { useGetAllNotes } from "@/hooks/custom/useNotes";
 import { cn } from "@/lib/utils";
 import type { FolderOption } from "@/types/misc";
+import {
+    Collapsible,
+    CollapsibleContent,
+    CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { AppearanceMenu } from "./AppearanceMenu";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { CreateNoteDialog } from "./CreateNoteDialog";
+import { FolderDialog } from "./FolderDialog";
 import { EditorialThemeToggle } from "./EditorialThemeToggle";
 import { EditorialWorld } from "./EditorialWorld";
 import { Logo } from "./Logo";
 import { SiteFooter } from "./SiteFooter";
-import { getErrorMessage, sortFolders } from "./utils";
+import { buildFolderTree, getErrorMessage, sortFolders, type FolderTreeNode } from "./utils";
 import { Skeleton } from "../ui/skeleton";
 
 function getInitials(name?: string | null) {
@@ -70,6 +86,14 @@ const sidebarNavItemActive = "bg-ed-ink text-ed-bg";
 const sidebarCountBase =
     "ml-auto inline-flex h-[22px] min-w-[25px] items-center justify-center rounded-full px-[7px] text-[0.62rem] font-extrabold tabular-nums";
 
+const folderMenuItemClass =
+    "min-h-[38px] gap-[9px] rounded-[9px] px-[9px] text-[0.72rem] font-[700] text-ed-ink-soft focus:bg-ed-surface-3 focus:text-ed-ink";
+
+const folderDangerMenuItemClass = cn(
+    folderMenuItemClass,
+    "data-[variant=destructive]:text-ed-danger data-[variant=destructive]:focus:bg-ed-danger-soft data-[variant=destructive]:focus:text-ed-danger",
+);
+
 interface SidebarContentProps {
     onNavigate?: () => void;
     mobile?: boolean;
@@ -80,7 +104,7 @@ function SidebarContent({ onNavigate, mobile = false }: SidebarContentProps) {
     const pathname = usePathname();
     const { data: session } = useSession();
     const { data: notes = [] } = useGetAllNotes();
-    const { data: folders = [], isFetching } = useGetAllFolders();
+    const { data: folders = [], isLoading: foldersLoading, isFetching } = useGetAllFolders();
     const createFolder = useCreateFolder();
     const deleteFolder = useDeleteFolder();
 
@@ -89,19 +113,23 @@ function SidebarContent({ onNavigate, mobile = false }: SidebarContentProps) {
     const setIsCreateModalOpen = useDashboardStore(
         (state) => state.setIsCreateModalOpen,
     );
-
-    const [addingFolder, setAddingFolder] = useState(false);
-    const [folderName, setFolderName] = useState("");
-    const [folderError, setFolderError] = useState<string | null>(null);
+    const [childAddingId, setChildAddingId] = useState<string | null>(null);
+    const [childFolderName, setChildFolderName] = useState("");
+    const [childFolderError, setChildFolderError] = useState<string | null>(null);
     const [deleteTarget, setDeleteTarget] = useState<FolderOption | null>(null);
     const [deletingFolder, setDeletingFolder] = useState(false);
+    const [folderDialogOpen, setFolderDialogOpen] = useState(false);
+    const [movingFolder, setMovingFolder] = useState<FolderOption | null>(null);
 
     const orderedFolders = sortFolders(folders);
+    const folderTree = buildFolderTree(folders);
+    const topLevelFoldersCount = folders.filter(f => !f.parentId).length
     const favoriteCount = notes.filter((note) => note.isFavorite).length;
     const isFavoritesActive =
         pathname === "/dashboard/favorites" ||
         pathname === "/dashboard/favourite";
     const isAllNotesActive = pathname === "/dashboard/notes";
+    const isFoldersActive = pathname === "/dashboard/folders";
 
     const folderSegment = pathname.startsWith("/dashboard/folders/")
         ? pathname.split("/")[3]
@@ -116,22 +144,22 @@ function SidebarContent({ onNavigate, mobile = false }: SidebarContentProps) {
             ? decodeURIComponent(folderSegment)
             : null;
 
-    const closeFolderForm = () => {
-        setAddingFolder(false);
-        setFolderName("");
-        setFolderError(null);
+    const closeChildFolderForm = () => {
+        setChildAddingId(null);
+        setChildFolderName("");
+        setChildFolderError(null);
     };
 
-    const handleCreateFolder = async (event: FormEvent<HTMLFormElement>) => {
+    const handleCreateChildFolder = async (event: FormEvent<HTMLFormElement>, parentId: string) => {
         event.preventDefault();
-        const name = folderName.trim();
+        const name = childFolderName.trim();
         if (!name || createFolder.isPending) return;
-        setFolderError(null);
+        setChildFolderError(null);
         try {
-            await createFolder.mutateAsync({ name });
-            closeFolderForm();
+            await createFolder.mutateAsync({ name, parentId });
+            closeChildFolderForm();
         } catch (error) {
-            setFolderError(
+            setChildFolderError(
                 getErrorMessage(
                     error,
                     "The folder could not be created. Please try again.",
@@ -151,7 +179,7 @@ function SidebarContent({ onNavigate, mobile = false }: SidebarContentProps) {
             toast.success(`Folder "${deletedName}" deleted`);
             if (activeFolderId === deletedId) {
                 onNavigate?.();
-                router.push("/dashboard/notes");
+                router.push("/dashboard/folders");
             }
         } catch {
             return;
@@ -168,9 +196,9 @@ function SidebarContent({ onNavigate, mobile = false }: SidebarContentProps) {
     const deleteTargetCount = deleteTarget
         ? notes.filter((note) => note.folderId === deleteTarget.id).length
         : 0;
-
-    const folderActionsBase =
-        "flex shrink-0 gap-px pr-[5px] opacity-0 transition-opacity duration-150 ease-[ease] group-hover:opacity-100 group-focus-within:opacity-100";
+    const deleteTargetChildren = deleteTarget
+        ? folders.filter((folder) => folder.parentId === deleteTarget.id).length
+        : 0;
 
     return (
         <div
@@ -348,101 +376,74 @@ function SidebarContent({ onNavigate, mobile = false }: SidebarContentProps) {
                         {favoriteCount}
                     </span>
                 </Link>
+                <Link
+                    href="/dashboard/folders"
+                    className={cn(
+                        sidebarNavItemBase,
+                        isFoldersActive
+                            ? sidebarNavItemActive
+                            : sidebarNavItemInactive,
+                    )}
+                    onClick={onNavigate}
+                >
+                    <Folder
+                        size={17}
+                        className={cn(
+                            isFoldersActive
+                                ? "text-ed-bg"
+                                : "text-ed-ink-soft group-hover:text-ed-ink",
+                        )}
+                    />{" "}
+                    <span
+                        className={cn(
+                            isFoldersActive
+                                ? "text-ed-bg"
+                                : "text-ed-ink-soft group-hover:text-ed-ink",
+                        )}
+                    >
+                        Folders
+                    </span>
+                    <span
+                        className={cn(
+                            sidebarCountBase,
+                            isFoldersActive
+                                ? "[background-color:color-mix(in_srgb,var(--bg)_18%,transparent)] text-ed-bg"
+                                : "bg-ed-surface-3 text-ed-muted",
+                        )}
+                    >
+                        {topLevelFoldersCount}
+                    </span>
+                </Link>
             </nav>
 
             <div className="mt-[23px] min-w-0 max-w-full">
                 <div className="flex items-center justify-between px-2 text-[0.6rem] font-extrabold uppercase tracking-[0.1em] text-ed-muted">
-                    <span>Folders</span>
+                    <Link
+                        href="/dashboard/folders"
+                        className={cn(
+                            "transition-colors hover:text-ed-ink",
+                            pathname === "/dashboard/folders" && "text-ed-primary",
+                        )}
+                        onClick={onNavigate}
+                    >
+                        Folders
+                    </Link>
                     <button
                         type="button"
                         className="inline-flex h-7 items-center gap-[5px] rounded-full border-0 bg-transparent px-2 text-[0.62rem] font-extrabold normal-case tracking-normal text-ed-ink-soft transition-[background-color,color] duration-150 ease-[ease] hover:bg-ed-surface-3 hover:text-ed-ink"
                         aria-label="Create a new folder"
-                        aria-expanded={addingFolder}
                         onClick={() => {
-                            if (addingFolder) closeFolderForm();
-                            else setAddingFolder(true);
+                            closeChildFolderForm();
+                            setFolderDialogOpen(true);
                         }}
                     >
-                        {addingFolder ? (
-                            <X size={15} />
-                        ) : (
-                            <FolderPlus size={16} />
-                        )}
-                        <span>{addingFolder ? "Cancel" : ""}</span>
+                        <FolderPlus size={16} />
+                        <span>New</span>
                     </button>
                 </div>
 
-                {addingFolder && (
-                    <form
-                        className="mx-[3px] mb-1 mt-[9px] rounded-xl border border-ed-line bg-ed-surface-2 p-[9px] animate-[rise-in_180ms_ease-out]"
-                        onSubmit={handleCreateFolder}
-                    >
-                        <div className="flex h-[38px] items-center gap-[7px] rounded-[9px] border border-ed-line-strong bg-ed-surface pl-[9px] text-ed-muted focus-within:border-ed-focus focus-within:shadow-[0_0_0_2px_color-mix(in_srgb,var(--focus)_14%,transparent)]">
-                            <Folder
-                                size={15}
-                                aria-hidden="true"
-                            />
-                            <input
-                                className="min-w-0 flex-1 border-0 bg-transparent text-[0.75rem] font-[650] text-ed-ink outline-none"
-                                value={folderName}
-                                onChange={(event) => {
-                                    setFolderName(event.target.value);
-                                    setFolderError(null);
-                                }}
-                                onKeyDown={(event) => {
-                                    if (event.key === "Escape") {
-                                        event.preventDefault();
-                                        event.stopPropagation();
-                                        closeFolderForm();
-                                    }
-                                }}
-                                placeholder="Folder name"
-                                aria-label="New folder name"
-                                aria-invalid={Boolean(folderError)}
-                                aria-describedby={
-                                    folderError
-                                        ? "folder-create-error"
-                                        : undefined
-                                }
-                                maxLength={36}
-                                autoFocus
-                                disabled={createFolder.isPending}
-                            />
-                            <button
-                                type="submit"
-                                className="h-full rounded-r-lg border-0 bg-ed-ink px-[10px] text-[0.66rem] font-extrabold text-ed-bg disabled:opacity-40"
-                                disabled={
-                                    createFolder.isPending || !folderName.trim()
-                                }
-                                aria-label="Save folder"
-                            >
-                                {createFolder.isPending ? (
-                                    <span
-                                        className={spinnerClass}
-                                        aria-hidden="true"
-                                    />
-                                ) : (
-                                    "Save"
-                                )}
-                            </button>
-                        </div>
-                        <p className="mx-0.5 mb-0 mt-[6px] text-[0.6rem] font-semibold text-ed-muted">
-                            Enter to save &middot; Esc to cancel
-                        </p>
-                        {folderError && (
-                            <p
-                                id="folder-create-error"
-                                className="mx-0.5 mb-0 mt-[6px] text-[0.67rem] font-[650] text-ed-danger"
-                                role="alert"
-                            >
-                                {folderError}
-                            </p>
-                        )}
-                    </form>
-                )}
-
                 <div className="mt-[7px] grid min-w-0 max-w-full grid-cols-[minmax(0,1fr)] gap-0.5">
-                    {isFetching
+                    {foldersLoading || (isFetching && folders.length === 0)
                         ? Array.from({ length: 5 }).map((_, i) => (
                               <Skeleton
                                   key={i}
@@ -459,76 +460,34 @@ function SidebarContent({ onNavigate, mobile = false }: SidebarContentProps) {
                                   {/* <Skeleton className="bg-foreground/40 size-[27px] rounded-[7px]" /> */}
                               </Skeleton>
                           ))
-                        : orderedFolders.map((folder) => {
-                              const count = notes.filter(
-                                  (note) => note.folderId === folder.id,
-                              ).length;
-                              const active = activeFolderId === folder.id;
-                              return (
-                                  <div
-                                      className={cn(
-                                          "group flex min-h-[38px] min-w-0 max-w-full items-center rounded-[10px] transition-[background-color] duration-150 ease-[ease]",
-                                          active
-                                              ? "[background-color:color-mix(in_srgb,var(--primary)_11%,var(--surface-2))]"
-                                              : "hover:bg-ed-surface-3 focus-within:bg-ed-surface-3",
-                                      )}
-                                      key={folder.id}
-                                  >
-                                      <Link
-                                          href={`/dashboard/folders/${folder.id}`}
-                                          className={cn(
-                                              "flex min-w-0 flex-1 items-center gap-2 py-2 pl-[11px] pr-[5px] text-[0.75rem]",
-                                              active
-                                                  ? "font-extrabold text-ed-ink"
-                                                  : "font-[650] text-ed-ink-soft",
-                                          )}
-                                          onClick={onNavigate}
-                                      >
-                                          <Folder
-                                              size={16}
-                                              className={cn(
-                                                  "shrink-0",
-                                                  active
-                                                      ? "text-ed-primary"
-                                                      : "text-ed-mustard",
-                                              )}
-                                          />
-                                          <span
-                                              className={cn(
-                                                  "truncate",
-                                                  active
-                                                      ? "text-ed-ink"
-                                                      : "text-ed-ink-soft",
-                                              )}
-                                          >
-                                              {folder.name}
-                                          </span>
-                                          <span className="ml-auto inline-flex h-5 min-w-[21px] items-center justify-center rounded-full bg-transparent px-[5px] text-[0.62rem] font-extrabold tabular-nums text-ed-muted">
-                                              {count}
-                                          </span>
-                                      </Link>
-                                      <div
-                                          className={cn(
-                                              folderActionsBase,
-                                              mobile && "opacity-100",
-                                          )}
-                                      >
-                                          <button
-                                              type="button"
-                                              className="inline-flex size-[27px] items-center justify-center rounded-[7px] border-0 bg-transparent text-ed-muted transition-[background-color,color] duration-[140ms] ease-[ease] hover:bg-ed-surface-2 hover:text-ed-ink"
-                                              aria-label={`Delete folder ${folder.name}`}
-                                              title="Delete folder"
-                                              onClick={() =>
-                                                  setDeleteTarget(folder)
-                                              }
-                                          >
-                                              <Trash2 size={13} />
-                                          </button>
-                                      </div>
-                                  </div>
-                              );
-                          })}
-                    {orderedFolders.length === 0 && !isFetching && (
+                        : folderTree.map((folder) => (
+                              <FolderTreeItem
+                                  key={folder.id}
+                                  folder={folder}
+                                  depth={0}
+                                  activeFolderId={activeFolderId}
+                                  notes={notes}
+                                  childAddingId={childAddingId}
+                                  childFolderName={childFolderName}
+                                  childFolderError={childFolderError}
+                                  createPending={createFolder.isPending}
+                                  onNavigate={onNavigate}
+                                  onMove={setMovingFolder}
+                                  onDelete={setDeleteTarget}
+                                  onStartChild={(id) => {
+                                      setChildAddingId(id);
+                                      setChildFolderName("");
+                                      setChildFolderError(null);
+                                  }}
+                                  onCancelChild={closeChildFolderForm}
+                                  onChildNameChange={(value) => {
+                                      setChildFolderName(value);
+                                      setChildFolderError(null);
+                                  }}
+                                  onChildSubmit={handleCreateChildFolder}
+                              />
+                          ))}
+                    {orderedFolders.length === 0 && !foldersLoading && !isFetching && (
                         <p className="mx-2 mb-0 mt-2 text-[0.7rem] leading-[1.5] text-ed-muted">
                             No shelves yet. Make one for your next subject.
                         </p>
@@ -581,7 +540,11 @@ function SidebarContent({ onNavigate, mobile = false }: SidebarContentProps) {
                 }
                 description={
                     deleteTarget
-                        ? deleteTargetCount > 0
+                        ? deleteTargetChildren > 0
+                            ? `This folder still contains ${deleteTargetChildren} child folder${
+                                  deleteTargetChildren === 1 ? "" : "s"
+                              }. Move or delete ${deleteTargetChildren === 1 ? "it" : "them"} before deleting the folder.`
+                            : deleteTargetCount > 0
                             ? `This folder still contains ${deleteTargetCount} note${
                                   deleteTargetCount === 1 ? "" : "s"
                               }. Move or delete ${
@@ -594,7 +557,254 @@ function SidebarContent({ onNavigate, mobile = false }: SidebarContentProps) {
                 loading={deletingFolder}
                 onConfirm={confirmFolderDelete}
             />
+            <FolderDialog
+                key={`create-root-${folderDialogOpen ? "open" : "closed"}`}
+                mode="create"
+                open={folderDialogOpen}
+                onOpenChange={setFolderDialogOpen}
+                initialParentId={null}
+            />
+            <FolderDialog
+                key={`move-${movingFolder?.id ?? "none"}-${movingFolder ? "open" : "closed"}`}
+                mode="move"
+                open={Boolean(movingFolder)}
+                onOpenChange={(open) => !open && setMovingFolder(null)}
+                folder={movingFolder}
+            />
         </div>
+    );
+}
+
+interface FolderTreeItemProps {
+    folder: FolderTreeNode;
+    depth: number;
+    activeFolderId: string | null;
+    notes: ReturnType<typeof useGetAllNotes>["data"];
+    childAddingId: string | null;
+    childFolderName: string;
+    childFolderError: string | null;
+    createPending: boolean;
+    onNavigate?: () => void;
+    onMove: (folder: FolderOption) => void;
+    onDelete: (folder: FolderOption) => void;
+    onStartChild: (folderId: string) => void;
+    onCancelChild: () => void;
+    onChildNameChange: (value: string) => void;
+    onChildSubmit: (event: FormEvent<HTMLFormElement>, parentId: string) => Promise<void>;
+}
+
+function FolderTreeItem({
+    folder,
+    depth,
+    activeFolderId,
+    notes,
+    childAddingId,
+    childFolderName,
+    childFolderError,
+    createPending,
+    onNavigate,
+    onMove,
+    onDelete,
+    onStartChild,
+    onCancelChild,
+    onChildNameChange,
+    onChildSubmit,
+}: FolderTreeItemProps) {
+    const active = activeFolderId === folder.id;
+    const count = (notes ?? []).filter((note) => note.folderId === folder.id).length;
+    const isAddingChild = childAddingId === folder.id;
+    const hasChildren = folder.children.length > 0;
+    const [open, setOpen] = useState(true);
+
+    return (
+        <Collapsible
+            open={open}
+            onOpenChange={(nextOpen) => {
+                setOpen(nextOpen);
+                if (!nextOpen && isAddingChild) onCancelChild();
+            }}
+            className="min-w-0"
+        >
+            <div
+                className={cn(
+                    "group flex min-h-[38px] min-w-0 max-w-full items-center rounded-[10px] transition-[background-color] duration-150 ease-[ease]",
+                    active
+                        ? "[background-color:color-mix(in_srgb,var(--primary)_11%,var(--surface-2))]"
+                        : "hover:bg-ed-surface-3 focus-within:bg-ed-surface-3",
+                )}
+            >
+                {hasChildren ? (
+                    <CollapsibleTrigger asChild>
+                        <button
+                            type="button"
+                            className="ml-[4px] inline-flex size-6 shrink-0 items-center justify-center rounded-[7px] border-0 bg-transparent text-ed-muted transition-[background-color,color] duration-150 ease-[ease] hover:bg-ed-surface-2 hover:text-ed-ink focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_color-mix(in_srgb,var(--focus)_18%,transparent)]"
+                            aria-label={`${open ? "Collapse" : "Expand"} ${folder.name}`}
+                            title={open ? "Collapse folder" : "Expand folder"}
+                        >
+                            <ChevronRight
+                                size={14}
+                                aria-hidden="true"
+                                className={cn(
+                                    "transition-transform duration-150 ease-[ease]",
+                                    open && "rotate-90",
+                                )}
+                            />
+                        </button>
+                    </CollapsibleTrigger>
+                ) : (
+                    <span className="ml-[4px] size-6 shrink-0" aria-hidden="true" />
+                )}
+                <Link
+                    href={`/dashboard/folders/${folder.id}`}
+                    className={cn(
+                        "flex min-w-0 flex-1 items-center gap-[8px] py-2 pl-[2px] pr-[4px] text-[0.75rem]",
+                        active ? "font-extrabold text-ed-ink" : "font-[650] text-ed-ink-soft",
+                    )}
+                    onClick={onNavigate}
+                >
+                    <Folder
+                        size={15}
+                        className={cn("shrink-0", active ? "text-ed-primary" : "text-ed-mustard")}
+                    />
+                    <span className={cn("truncate", active ? "text-ed-ink" : "text-ed-ink-soft")}>
+                        {folder.name}
+                    </span>
+                    <span className="ml-auto inline-flex h-5 min-w-[21px] items-center justify-center rounded-full bg-transparent px-[5px] text-[0.62rem] font-extrabold tabular-nums text-ed-muted">
+                        {count}
+                    </span>
+                </Link>
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <button
+                            type="button"
+                            className="mr-[4px] inline-flex size-[28px] shrink-0 items-center justify-center rounded-[8px] border-0 bg-transparent text-ed-muted transition-[background-color,color] duration-150 ease-[ease] hover:bg-ed-surface-2 hover:text-ed-ink focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_color-mix(in_srgb,var(--focus)_18%,transparent)] data-[state=open]:bg-ed-surface-2 data-[state=open]:text-ed-ink"
+                            aria-label={`Folder actions for ${folder.name}`}
+                            title="Folder actions"
+                        >
+                            <EllipsisVertical size={16} aria-hidden="true" />
+                        </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent
+                        side="bottom"
+                        align="end"
+                        sideOffset={5}
+                        collisionPadding={8}
+                        className="z-[100] w-[184px] min-w-[184px] rounded-[13px] border border-ed-line bg-ed-surface-2 p-[6px] text-ed-ink shadow-[0_18px_42px_-22px_color-mix(in_srgb,var(--ink)_55%,transparent)]"
+                    >
+                        <DropdownMenuItem
+                            className={folderMenuItemClass}
+                            onSelect={() => {
+                                if (isAddingChild) {
+                                    onCancelChild();
+                                    return;
+                                }
+                                setOpen(true);
+                                onStartChild(folder.id);
+                            }}
+                        >
+                            {isAddingChild ? (
+                                <X size={14} aria-hidden="true" />
+                            ) : (
+                                <FolderPlus size={14} aria-hidden="true" />
+                            )}
+                            {isAddingChild ? "Cancel subfolder" : "Add subfolder"}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                            className={folderMenuItemClass}
+                            onSelect={() => onMove(folder)}
+                        >
+                            <FolderInput size={14} aria-hidden="true" />
+                            Move folder
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator className="my-[5px] bg-ed-line" />
+                        <DropdownMenuItem
+                            variant="destructive"
+                            className={folderDangerMenuItemClass}
+                            onSelect={() => onDelete(folder)}
+                        >
+                            <Trash2 size={14} aria-hidden="true" />
+                            Delete folder
+                        </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </div>
+
+            <CollapsibleContent>
+                {isAddingChild && (
+                    <form
+                        className="mx-[3px] my-1 rounded-xl border border-ed-line bg-ed-surface-2 p-[9px] animate-[rise-in_180ms_ease-out]"
+                        style={{ marginLeft: depth < 5 ? 22 : 3 }}
+                        onSubmit={(event) => onChildSubmit(event, folder.id)}
+                    >
+                    <div className="flex h-[36px] items-center gap-[7px] rounded-[9px] border border-ed-line-strong bg-ed-surface pl-[9px] text-ed-muted focus-within:border-ed-focus focus-within:shadow-[0_0_0_2px_color-mix(in_srgb,var(--focus)_14%,transparent)]">
+                        <Folder size={14} aria-hidden="true" />
+                        <input
+                            className="min-w-0 flex-1 border-0 bg-transparent text-[0.74rem] font-[650] text-ed-ink outline-none"
+                            value={childFolderName}
+                            onChange={(event) => onChildNameChange(event.target.value)}
+                            onKeyDown={(event) => {
+                                if (event.key === "Escape") {
+                                    event.preventDefault();
+                                    event.stopPropagation();
+                                    onCancelChild();
+                                }
+                            }}
+                            placeholder="Child folder name"
+                            aria-label={`New folder inside ${folder.name}`}
+                            aria-invalid={Boolean(childFolderError)}
+                            aria-describedby={childFolderError ? `folder-child-error-${folder.id}` : undefined}
+                            maxLength={36}
+                            autoFocus
+                            disabled={createPending}
+                        />
+                        <button
+                            type="submit"
+                            className="h-full rounded-r-lg border-0 bg-ed-ink px-[10px] text-[0.64rem] font-extrabold text-ed-bg disabled:opacity-40"
+                            disabled={createPending || !childFolderName.trim()}
+                            aria-label="Save child folder"
+                        >
+                            {createPending ? <span className={spinnerClass} aria-hidden="true" /> : "Save"}
+                        </button>
+                    </div>
+                    {childFolderError && (
+                        <p id={`folder-child-error-${folder.id}`} className="mx-0.5 mb-0 mt-[6px] text-[0.67rem] font-[650] text-ed-danger" role="alert">
+                            {childFolderError}
+                        </p>
+                    )}
+                    </form>
+                )}
+
+                {hasChildren && (
+                    <div
+                        className={cn(
+                            "grid min-w-0 max-w-full grid-cols-[minmax(0,1fr)] gap-0.5",
+                            depth < 5 && "ml-[16px] border-l border-ed-line pl-[6px]",
+                        )}
+                    >
+                        {folder.children.map((child) => (
+                            <FolderTreeItem
+                                key={child.id}
+                                folder={child}
+                                depth={depth + 1}
+                                activeFolderId={activeFolderId}
+                                notes={notes}
+                                childAddingId={childAddingId}
+                                childFolderName={childFolderName}
+                                childFolderError={childFolderError}
+                                createPending={createPending}
+                                onNavigate={onNavigate}
+                                onMove={onMove}
+                                onDelete={onDelete}
+                                onStartChild={onStartChild}
+                                onCancelChild={onCancelChild}
+                                onChildNameChange={onChildNameChange}
+                                onChildSubmit={onChildSubmit}
+                            />
+                        ))}
+                    </div>
+                )}
+            </CollapsibleContent>
+        </Collapsible>
     );
 }
 
@@ -667,7 +877,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                     <div className="min-w-0 flex-[1_0_auto] max-[980px]:flex-[0_0_auto]">
                         {children}
                     </div>
-                    <SiteFooter />
+                    {/* <SiteFooter /> */}
                 </main>
                 <CreateNoteDialog />
             </div>
