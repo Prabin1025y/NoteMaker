@@ -4,6 +4,15 @@ import { LayoutGrid, List } from "lucide-react";
 import { useDashboardStore } from "@/Context/DashboardStore";
 import { cn } from "@/lib/utils";
 import type { NoteLayout, NoteSortKey } from "@/types/misc";
+import {
+    Select,
+    SelectContent,
+    SelectGroup,
+    SelectItem,
+    SelectLabel,
+    SelectTrigger,
+    SelectValue,
+} from "../ui/select";
 
 interface CollectionToolbarProps {
     shownCount: number;
@@ -36,29 +45,44 @@ export function CollectionToolbar({
 
     return (
         <div className="mb-4 flex min-h-[45px] items-center justify-between gap-4 max-[520px]:flex-col max-[520px]:items-start max-[520px]:gap-[10px]">
-            <div className="min-w-0 text-[0.71rem] font-[650] text-ed-muted" aria-live="polite">
+            <div
+                className="min-w-0 text-[0.71rem] font-[650] text-ed-muted"
+                aria-live="polite"
+            >
                 <span>
-                    Showing <strong className="font-extrabold text-ed-ink">{shownCount}</strong> of{" "}
-                    <strong className="font-extrabold text-ed-ink">{totalCount}</strong>
+                    Showing{" "}
+                    <strong className="font-extrabold text-ed-ink">
+                        {shownCount}
+                    </strong>{" "}
+                    of{" "}
+                    <strong className="font-extrabold text-ed-ink">
+                        {totalCount}
+                    </strong>
                 </span>
             </div>
 
             <div className="flex items-center gap-2 max-[520px]:w-full">
                 <label>
                     <span className="sr-only">Sort notes</span>
-                    <select
-                        className="h-[38px] cursor-pointer rounded-full border border-ed-line bg-ed-surface-2 px-[13px] text-[0.7rem]! font-[750]! text-ed-ink-soft outline-none! hover:border-ed-ink-soft focus-visible:border-ed-ink-soft focus-visible:outline-none! max-[520px]:flex-1"
-                        value={sort}
-                        onChange={(event) =>
-                            setSort(event.target.value as NoteSortKey)
-                        }
+                    <Select
+                        onValueChange={(value) => setSort(value as NoteSortKey)}
                     >
-                        {sortOptions.map((option) => (
-                            <option key={option.value} value={option.value}>
-                                {option.label}
-                            </option>
-                        ))}
-                    </select>
+                        <SelectTrigger size="custom" className="h-[38px] w-full cursor-pointer rounded-full border border-ed-line bg-ed-surface-2 px-[13px] text-[0.7rem]! font-[750]! text-ed-ink-soft outline-none! hover:border-ed-ink-soft focus-visible:border-ed-ink-soft focus-visible:outline-none! max-[520px]:flex-1">
+                            <SelectValue placeholder="Select a fruit" />
+                        </SelectTrigger>
+                        <SelectContent position="popper">
+                            <SelectGroup>
+                                {sortOptions.map((option) => (
+                                    <SelectItem
+                                        value={option.value}
+                                        key={option.value}
+                                    >
+                                        {option.label}
+                                    </SelectItem>
+                                ))}
+                            </SelectGroup>
+                        </SelectContent>
+                    </Select>
                 </label>
                 <div
                     className="inline-flex gap-[2px] rounded-full border border-ed-line bg-ed-surface-2 p-[3px]"
