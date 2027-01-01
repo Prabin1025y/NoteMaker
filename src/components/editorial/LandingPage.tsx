@@ -95,7 +95,7 @@ export function LandingPage() {
                                 />
                             </a>
                         </div>
-                        <div
+                        {/* <div
                             className="mt-[27px] flex flex-wrap gap-x-[18px] gap-y-2 text-[0.72rem] font-[650] text-ed-muted max-[640px]:mt-5 max-[640px]:flex-col max-[640px]:items-start"
                             aria-label="Eton Note assurances"
                         >
@@ -108,7 +108,7 @@ export function LandingPage() {
                             <span className="inline-flex items-center gap-[6px] [&_svg]:text-ed-teal [&_svg]:[stroke-width:2.6]">
                                 <Check size={14} /> Private by default
                             </span>
-                        </div>
+                        </div> */}
                     </div>
 
                     <div className="relative min-h-[570px] pl-6 pr-[26px] pb-[54px] pt-7 [perspective:1000px] [animation:editorial-hero-settle_850ms_cubic-bezier(0.16,1,0.3,1)_80ms_both] max-[1080px]:min-h-[500px] max-[1080px]:px-4 max-[900px]:mx-auto max-[900px]:min-h-0 max-[900px]:w-[min(100%,650px)] max-[900px]:pb-[54px] max-[640px]:px-[6px] max-[640px]:pb-[58px] max-[640px]:pt-6">
@@ -139,12 +139,12 @@ export function LandingPage() {
                                 className="absolute inset-0 rounded-[8px_18px_18px_8px] bg-ed-surface [transform:rotate(3.8deg)_translate(8px,4px)]"
                                 aria-hidden="true"
                             />
-                            <a
+                            <div
                                 className="group relative z-[2] block overflow-hidden rounded-[6px_18px_18px_6px] bg-ed-surface-2 [box-shadow:0_2px_0_color-mix(in_srgb,var(--ink)_10%,transparent),0_34px_54px_-34px_color-mix(in_srgb,var(--ink)_65%,transparent)] [transform:rotate(-1.6deg)] [transition:transform_320ms_cubic-bezier(0.2,0.8,0.2,1),box-shadow_320ms_ease] hover:[box-shadow:0_3px_0_color-mix(in_srgb,var(--ink)_10%,transparent),0_42px_66px_-34px_color-mix(in_srgb,var(--ink)_68%,transparent)] hover:[transform:rotate(-0.6deg)_translateY(-6px)] focus-visible:[box-shadow:0_3px_0_color-mix(in_srgb,var(--ink)_10%,transparent),0_42px_66px_-34px_color-mix(in_srgb,var(--ink)_68%,transparent)] focus-visible:[transform:rotate(-0.6deg)_translateY(-6px)]"
-                                href="/sample-note.svg"
-                                target="_blank"
-                                rel="noreferrer"
-                                aria-label="Open the full-size sample note in a new tab"
+                                // href="/sample-note.svg"
+                                // target="_blank"
+                                // rel="noreferrer"
+                                // aria-label="Open the full-size sample note in a new tab"
                             >
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img
@@ -154,10 +154,10 @@ export function LandingPage() {
                                     height={1000}
                                     className="block h-auto w-full"
                                 />
-                                <span className="absolute bottom-[18px] right-[18px] inline-flex items-center gap-[6px] rounded-full bg-ed-ink px-[13px] py-[9px] text-[0.68rem] font-extrabold text-ed-bg [box-shadow:0_12px_24px_-16px_rgba(0,0,0,0.55)] [transition:transform_180ms_ease] group-hover:[transform:translateY(-2px)] max-[640px]:bottom-[10px] max-[640px]:right-[10px] max-[640px]:px-[10px] max-[640px]:py-[7px] max-[640px]:text-[0.6rem]">
+                                {/* <span className="absolute bottom-[18px] right-[18px] inline-flex items-center gap-[6px] rounded-full bg-ed-ink px-[13px] py-[9px] text-[0.68rem] font-extrabold text-ed-bg [box-shadow:0_12px_24px_-16px_rgba(0,0,0,0.55)] [transition:transform_180ms_ease] group-hover:[transform:translateY(-2px)] max-[640px]:bottom-[10px] max-[640px]:right-[10px] max-[640px]:px-[10px] max-[640px]:py-[7px] max-[640px]:text-[0.6rem]">
                                     Full-size sample <ArrowUpRight size={15} />
-                                </span>
-                            </a>
+                                </span> */}
+                            </div>
                         </div>
                         <div
                             className="absolute bottom-[30px] right-[-8px] z-[4] flex min-h-[118px] w-[190px] flex-col gap-[9px] rounded-[5px_17px_5px_17px] bg-ed-accent px-5 py-[18px] [font-family:var(--font-caveat),cursive] text-[1.32rem] font-semibold leading-[1.05] text-ed-accent-ink [box-shadow:0_20px_34px_-24px_rgba(25,20,12,0.65)] [transform:rotate(4.5deg)] [&>svg]:[transform:rotate(-12deg)] max-[1080px]:right-[-2px] max-[1080px]:w-[166px] max-[1080px]:text-[1.16rem] max-[640px]:bottom-6 max-[640px]:min-h-[92px] max-[640px]:right-[2px] max-[640px]:w-[148px] max-[640px]:px-[15px] max-[640px]:py-[13px] max-[640px]:text-[1.02rem]"
@@ -166,13 +166,13 @@ export function LandingPage() {
                             <Pin size={15} />
                             <span>Pin the question, not just the answer.</span>
                         </div>
-                        <div
+                        {/* <div
                             className="absolute right-[-9px] top-[72px] z-[4] inline-flex items-center gap-2 rounded-full border border-ed-line bg-ed-surface-2 px-3 py-[9px] text-[0.68rem] font-[750] text-ed-ink-soft [box-shadow:0_12px_24px_-18px_color-mix(in_srgb,var(--ink)_50%,transparent)] [transform:rotate(2deg)] max-[1080px]:right-0 max-[640px]:right-0 max-[640px]:top-[50px] max-[640px]:px-[9px] max-[640px]:py-[7px] max-[640px]:text-[0.6rem]"
                             aria-hidden="true"
                         >
                             <span className={statusDotClass} /> 6 blocks &middot; 2 hr
                             ago
-                        </div>
+                        </div> */}
                     </div>
                 </div>
 
@@ -180,7 +180,7 @@ export function LandingPage() {
                     className="absolute bottom-[14px] right-[6%] z-[3] flex items-start gap-0.5 [font-family:var(--font-caveat),cursive] text-[1.05rem] font-semibold text-ed-muted [transform:rotate(-2deg)] max-[900px]:hidden"
                     aria-hidden="true"
                 >
-                    <span>Try clicking the sample page - it opens full size.</span>
+                    <span>Every page you turn is a step closer to your dreams.</span>
                     <svg viewBox="0 0 110 34" fill="none" className="mt-[13px] w-[72px] text-ed-primary">
                         <path
                             d="M3 4c21 3 28 17 15 21C8 28 7 19 19 17c18-3 46 1 86 8"
